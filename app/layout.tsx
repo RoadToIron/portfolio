@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { siteConfig } from "@/lib/site";
 import SiteHeader from "@/components/site-header";
 import SiteFooter from "@/components/site-footer";
+import ShellGate from "@/components/shell-gate";
 import CopyDelegate from "@/components/copy-delegate";
 import "./globals.css";
 
@@ -68,7 +69,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FAFAF9",
+  themeColor: "#0F172A",
   colorScheme: "light",
   width: "device-width",
   initialScale: 1,
@@ -126,15 +127,19 @@ const jsonLd = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-paper text-ink">
+      <body className="flex min-h-full flex-col">
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <SiteHeader />
+        <ShellGate>
+          <SiteHeader />
+        </ShellGate>
         <main id="main" className="flex-1">
           {children}
         </main>
-        <SiteFooter />
+        <ShellGate>
+          <SiteFooter />
+        </ShellGate>
         <CopyDelegate />
         <script
           type="application/ld+json"

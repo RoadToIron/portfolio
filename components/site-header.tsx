@@ -9,7 +9,7 @@ import { GitHubIcon, LinkedInIcon } from "@/components/brand-icons";
 
 function isActive(pathname: string, href: string) {
   if (href === "/#work") {
-    return pathname === "/" || pathname.startsWith("/work");
+    return pathname.startsWith("/work");
   }
   if (href === "/lab") {
     return pathname === "/lab";
@@ -58,10 +58,11 @@ export default function SiteHeader() {
 
   return (
     <header
-      className={`no-print sticky top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-300 ${
+      data-dark-surface
+      className={`no-print sticky top-0 z-50 border-b bg-navy/90 backdrop-blur-xl transition-[border-color,box-shadow] duration-300 ${
         scrolled || open
-          ? "border-line bg-paper/90 shadow-[0_10px_30px_-26px_rgba(10,10,10,0.45)] backdrop-blur-xl"
-          : "border-transparent bg-paper/75 backdrop-blur-md"
+          ? "border-slate-800 shadow-[0_18px_40px_-30px_rgba(0,0,0,0.9)]"
+          : "border-slate-800/60"
       }`}
     >
       <div className="mx-auto flex h-16 w-full max-w-site items-center justify-between gap-4 px-5 sm:px-8">
@@ -72,37 +73,40 @@ export default function SiteHeader() {
         >
           <span
             aria-hidden="true"
-            className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink font-mono text-[13px] font-medium text-paper transition-colors group-hover:bg-cobalt"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal/60 bg-teal/10 font-mono text-[13px] font-medium text-teal transition-colors group-hover:border-teal group-hover:bg-teal group-hover:text-navy"
           >
             M
           </span>
           <span className="flex flex-col leading-none">
-            <span className="text-[15px] font-semibold tracking-[-0.02em] text-ink">
+            <span className="text-[15px] font-semibold tracking-[-0.02em] text-slate-100">
               Mohanad Alfy
             </span>
-            <span className="mt-1 hidden font-mono text-[10px] uppercase tracking-[0.16em] text-muted sm:block">
+            <span className="mt-1 hidden font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400 sm:block">
               Frontend-focused full-stack
             </span>
           </span>
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
-          {primaryNav.map((item) => {
+          {primaryNav.map((item, index) => {
             const active = isActive(pathname, item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative rounded-md px-3 py-2 text-[14px] transition-colors ${
-                  active ? "text-ink" : "text-muted hover:text-ink"
+                className={`relative rounded-md px-3 py-2 font-mono text-[13px] transition-colors ${
+                  active ? "text-teal" : "text-slate-300 hover:text-teal"
                 }`}
               >
+                <span aria-hidden="true" className="mr-1 text-[11px] text-teal">
+                  0{index + 1}.
+                </span>
                 {item.label}
                 {active ? (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-3 -bottom-[13px] h-[2px] rounded-full bg-cobalt"
+                    className="absolute inset-x-3 -bottom-[13px] h-px bg-teal"
                   />
                 ) : null}
               </Link>
@@ -110,26 +114,26 @@ export default function SiteHeader() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-1.5 md:flex">
+        <div className="hidden items-center gap-1 md:flex">
           <a
             href={siteConfig.github}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub profile (opens in a new tab)"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-white hover:text-ink"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-teal"
           >
-            <GitHubIcon className="h-[17px] w-[17px]" />
+            <GitHubIcon className="h-[18px] w-[18px]" />
           </a>
           <a
             href={siteConfig.linkedin}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="LinkedIn profile (opens in a new tab)"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-white hover:text-ink"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-teal"
           >
-            <LinkedInIcon className="h-[16px] w-[16px]" />
+            <LinkedInIcon className="h-[17px] w-[17px]" />
           </a>
-          <a href={`mailto:${siteConfig.email}`} className="btn btn-primary ml-2 h-9 px-4 text-[13px]">
+          <a href={`mailto:${siteConfig.email}`} className="btn btn-teal-outline ml-2 h-9 px-4 text-[13px]">
             Let&apos;s talk
           </a>
         </div>
@@ -137,7 +141,7 @@ export default function SiteHeader() {
         <button
           ref={menuButtonRef}
           type="button"
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-line-strong bg-white/70 text-ink md:hidden"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-700 bg-navy/60 text-slate-200 transition-colors hover:border-teal hover:text-teal md:hidden"
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? "Close menu" : "Open menu"}
@@ -152,7 +156,7 @@ export default function SiteHeader() {
         <div
           id="mobile-menu"
           ref={panelRef}
-          className="mobile-menu-panel overflow-hidden border-t border-line bg-paper md:hidden"
+          className="mobile-menu-panel overflow-hidden border-t border-slate-800 bg-navy md:hidden"
         >
           <nav aria-label="Mobile" className="mx-auto flex max-w-site flex-col px-5 py-4 sm:px-8">
             {primaryNav.map((item, index) => {
@@ -163,25 +167,29 @@ export default function SiteHeader() {
                   href={item.href}
                   onClick={() => setOpen(false)}
                   aria-current={active ? "page" : undefined}
-                  className={`flex items-center justify-between border-b border-line py-4 text-lg font-medium tracking-[-0.01em] ${
-                    active ? "text-cobalt" : "text-ink"
+                  className={`flex items-center justify-between border-b border-slate-800 py-4 text-lg font-medium tracking-[-0.01em] ${
+                    active ? "text-teal" : "text-slate-200"
                   }`}
                 >
-                  {item.label}
-                  <span className="font-mono text-[11px] text-muted">0{index + 1}</span>
+                  <span>
+                    <span aria-hidden="true" className="mr-2 font-mono text-[12px] text-teal">
+                      0{index + 1}.
+                    </span>
+                    {item.label}
+                  </span>
                 </Link>
               );
             })}
             <div className="mt-5 flex flex-wrap items-center gap-2 pb-3">
-              <a href={`mailto:${siteConfig.email}`} className="btn btn-primary flex-1">
-                Email me
+              <a href={`mailto:${siteConfig.email}`} className="btn btn-teal flex-1">
+                Let&apos;s talk
               </a>
               <a
                 href={siteConfig.github}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub profile (opens in a new tab)"
-                className="btn btn-secondary w-12 px-0"
+                className="btn btn-teal-outline w-12 px-0"
               >
                 <GitHubIcon className="h-[17px] w-[17px]" />
               </a>
@@ -190,7 +198,7 @@ export default function SiteHeader() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn profile (opens in a new tab)"
-                className="btn btn-secondary w-12 px-0"
+                className="btn btn-teal-outline w-12 px-0"
               >
                 <LinkedInIcon className="h-[16px] w-[16px]" />
               </a>

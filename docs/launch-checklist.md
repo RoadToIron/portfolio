@@ -26,6 +26,23 @@ Run against the final production build served at `http://localhost:3100`:
 - [x] `og:title` / `og:description` / `og:image` and `twitter:card` / `twitter:image` present on
       every route; every page has one `h1` and a canonical URL.
 - [x] Responsive overflow check at 1440, 1024, 768 and 360 px — no horizontal scroll on any page.
+- [x] Homepage + shell redesign (dark navy + teal): `body` and page canvas are `#0f172a`; the shared
+      header/footer are hidden on `/` and present on inner routes; sidebar scroll-spy nav marks
+      `aria-current="location"` on click, on scroll and on a direct `/#work` load (all four
+      sections `#about`, `#experience`, `#work`, `#contact` resolve); both project thumbnails load
+      through `next/image`; focus-visible outlines on dark surfaces are teal; the cursor spotlight
+      is hidden on coarse pointers and skipped under reduced motion; the inner-page mobile menu
+      still opens, traps initial focus, closes on Escape with focus restored and closes on
+      navigation.
+- [x] Inner dark pages redesign (`/lab`, `/work/locate`, `/work/motion-lab`): navy `#0f172a` canvas
+      with slate surfaces and teal accents; `/lab` defaults to dark and its theme switch restores the
+      original light lab palette while the page body stays navy; all eight lab interactions, the 10
+      LOCATE copy buttons, screenshot tabs, chaptered video, schema map, four Motion Lab tables,
+      9 + 7 EngineeringCards and both Motion Lab callouts render dark and pass an 89/89 Chrome
+      verification pass with no console errors, page errors or failed requests; no horizontal
+      overflow at 1440, 1024, 768 or 360 px. `/about` and `/resume` remain light with the dark
+      header/footer. Lab screenshots were re-captured from the redesigned `/lab` (`lab-overview`,
+      `lab-light`, `lab-drawer`, `lab-tabs`, `lab-toasts`, `lab-mobile`).
 - [x] Mobile menu at 360 px: opens with `aria-expanded="true"`, locks body scroll, keeps focus
       inside, closes on Escape with focus returned to the button, closes after navigation.
 - [x] Keyboard: first Tab shows the skip link and moves focus to `#main`; LOCATE screenshot tabs
@@ -49,22 +66,27 @@ spikes), so treat these as local baselines, not production guarantees.
 
 | Route | Performance (3 runs) | Median perf | Accessibility | Best practices | SEO | FCP | LCP | TBT | CLS | Speed Index |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `/` | 98, 99, 95 | 98 | 100 | 100 | 100 | 0.9 s | 2.3 s | 55 ms | 0 | 0.9 s |
-| `/work/locate` | 93, 94, 93 | 93 | 100 | 100 | 100 | 1.1 s | 3.0 s | 134 ms | 0 | 1.1 s |
-| `/work/motion-lab` | 98, 96, 95 | 96 | 100 | 100 | 100 | 1.1 s | 2.8 s | 52 ms | 0 | 1.1 s |
-| `/lab` | 96, 96, 100 | 96 | 100 | 100 | 100 | 0.9 s | 2.7 s | 43 ms | 0 | 0.9 s |
-| `/about` | 97, 99, 99 | 99 | 100 | 100 | 100 | 0.9 s | 2.1 s | 91 ms | 0 | 0.9 s |
-| `/resume` | 98, 100, 98 | 98 | 100 | 100 | 100 | 0.8 s | 2.4 s | 62 ms | 0 | 0.8 s |
+| `/` | 94, 96, 96 | 96 | 100 | 100 | 100 | 0.9 s | 2.8 s | 41 ms | 0 | 0.9 s |
+| `/work/locate` | 92, 93, 86 | 92 | 100 | 100 | 100 | 1.1 s | 3.3 s | 93 ms | 0 | 1.2 s |
+| `/work/motion-lab` | 91, 94, 95 | 94 | 100 | 100 | 100 | 1.1 s | 3.0 s | 68 ms | 0 | 1.1 s |
+| `/lab` | 94, 94, 95 | 94 | 100 | 100 | 100 | 0.9 s | 2.9 s | 68 ms | 0 | 1.5 s |
+| `/about` | 95, 95, 96 | 95 | 100 | 100 | 100 | 0.9 s | 2.9 s | 75 ms | 0 | 0.9 s |
+| `/resume` | 97, 97, 97 | 97 | 100 | 100 | 100 | 0.9 s | 2.5 s | 74 ms | 0 | 0.9 s |
+
+Measured after the dark homepage and inner-page redesign, on the final local production build
+(25 December 2026).
 
 Notes:
 
-- Accessibility, best practices and SEO measured 100 on every route in every run.
-- `/work/locate` is the one route whose median is below 95. Its LCP element is the hero paragraph
-  rendered in Geist Sans; under Lighthouse's simulated throttling the LCP lands when the web font
-  swaps in, so the score tracks simulated font timing (2.5 s in the best run, 3.0–3.2 s in the
-  others) rather than main-thread blocking (TBT is 38–141 ms, CLS is 0). Code blocks are now
-  server components with one delegated copy handler in the root layout, and the shared reveal
-  wrapper no longer forces layout on mount, so no further hydration work is left to remove there.
+- Accessibility, best practices and SEO measured 100 on every route in every run; CLS was 0 on
+  every run.
+- Every route's median is 92 or higher. The routes below 95 are `/work/locate` (92) and
+  `/work/motion-lab` and `/lab` (94 each). Their LCP element is the hero paragraph rendered in
+  Geist Sans, so under Lighthouse's simulated throttling the LCP lands when the web font swaps in
+  (2.9–3.3 s) rather than on a blocking script; median TBT is 68–93 ms.
+- One `/work/locate` run scored 86 with 284 ms TBT against 92–93 and 51–93 ms in the other two.
+  That spread is consistent with local CPU noise rather than a repeatable main-thread regression;
+  re-measure on the production URL and replace these baselines before treating them as stable.
 - LOCATE itself has no Lighthouse scores: it has no public deployment yet. Do not quote any until
   it does.
 

@@ -9,7 +9,7 @@ changes with it. It is the second project on the portfolio and the place where t
 decisions used in LOCATE (optimistic rollback, stale-response guard, reduced motion, keyboard
 handling) can be triggered on demand.
 
-![Motion & Interaction Lab — light theme](../../public/screenshots/lab-overview.webp)
+![Motion & Interaction Lab — default dark theme](../../public/screenshots/lab-overview.webp)
 
 ## The eight labs
 
@@ -37,7 +37,7 @@ The sticky control bar owns every transition in the lab:
 | Distance | 0–32 px, step 2 | 12 px |
 | Easing | `expo` (0.22, 1, 0.36, 1), `standard` (0.4, 0, 0.2, 1), `spring` (stiffness 240, damping 24) | `expo` |
 | Reduced motion | On / off (also forced on by the OS preference) | Off |
-| Theme | Light / Dark (lab-local palettes) | Light |
+| Theme | Light / Dark (lab-local palettes) | Dark |
 | Defaults | Resets the control bar | — |
 
 Each lab also has its own Reset button so changing global settings never wipes another lab's
@@ -90,18 +90,18 @@ Open `/lab`. No accounts, API keys or environment variables are required.
 | `app/lab/page.tsx` | Server page shell for `/lab`: hero, facts, metadata and the mount point for the client component |
 | `components/lab/motion-lab.tsx` | `"use client"` component with `Settings`, palette, transition helpers, the control bar and all eight labs (~1,360 lines) |
 | `app/work/motion-lab/page.tsx` | Build notes / case study for the lab with decision cards, code excerpts, accessibility contract and verification table |
-| `public/screenshots/lab-overview.webp` | Default light state, 1440×900 |
-| `public/screenshots/lab-dark.webp` | Dark theme, 1440×900 |
-| `public/screenshots/lab-drawer.webp` | Lab 04 with the drawer open (dark), 1440×900 |
-| `public/screenshots/lab-tabs.webp` | Lab 05 with the middle tab selected (dark), 508×528 |
-| `public/screenshots/lab-toasts.webp` | Lab 08 paused with two toasts (dark), 508×609 |
-| `public/screenshots/lab-mobile.webp` | Light theme at 390×844 |
+| `public/screenshots/lab-overview.webp` | Default dark workspace: header, sticky control bar, labs 01–02, 1440×900 |
+| `public/screenshots/lab-light.webp` | Light lab palette on the dark route chrome, 1440×900 |
+| `public/screenshots/lab-drawer.webp` | Lab 04 with the drawer open (default dark), 1440×900 |
+| `public/screenshots/lab-tabs.webp` | Lab 05 with the middle tab selected (default dark), 508×528 |
+| `public/screenshots/lab-toasts.webp` | Lab 08 paused with two toasts (default dark), 508×609 |
+| `public/screenshots/lab-mobile.webp` | Default dark workspace at 390×844 |
 
 ## Screenshots
 
-| Light, desktop | Dark, desktop |
+| Dark default, desktop | Light lab palette, desktop |
 | --- | --- |
-| ![Light overview](../../public/screenshots/lab-overview.webp) | ![Dark overview](../../public/screenshots/lab-dark.webp) |
+| ![Default dark overview](../../public/screenshots/lab-overview.webp) | ![Light palette overview](../../public/screenshots/lab-light.webp) |
 
 | Focus-trapped drawer | Shared-layout tabs | Pausable toasts |
 | --- | --- | --- |
@@ -114,7 +114,8 @@ Open `/lab`. No accounts, API keys or environment variables are required.
 - **Transitions:** `motionTransition(settings, reduce, delay)` builds spring, tween or zero-duration
   transitions; `fadeTransition()` builds opacity-only transitions capped at 360 ms.
 - **Palettes:** `PALETTE.light` and `PALETTE.dark` are objects of complete Tailwind class strings
-  (the Tailwind v4 scanner needs literal class names), switched by the theme setting.
+  (the Tailwind v4 scanner needs literal class names), switched by the theme setting. Dark is the
+  default so `/lab` matches the site; Light restores the original light palette for the lab only.
 - **Timers:** the optimistic-save and search labs clear their timers on reset and unmount and
   invalidate stale attempts with refs (`attempt`, `seq`, `alive`). Each toast tracks `remaining`
   and `startedAt` so pause/resume is exact.
@@ -129,7 +130,8 @@ Open `/lab`. No accounts, API keys or environment variables are required.
 - Hand-rolled focus trap (no native `<dialog>`, background is not `inert`, panel is not portalled).
 - One large client component; fine for eight labs, would be split before growing further.
 - Toasts pause only via the Pause button (no hover/focus pause); at most three are visible.
-- The lab theme is local; the site itself is light-only in v1.
+- The lab theme is local; the site fixes navy for its content routes and light for `/about` and
+  `/resume`, with no site-wide user toggle.
 - The manual reduced-motion switch is intentionally not persisted across visits.
 
 ## License

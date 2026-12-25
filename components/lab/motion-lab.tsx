@@ -49,7 +49,7 @@ const DEFAULTS: Settings = {
   distance: 12,
   easing: "expo",
   reduced: false,
-  theme: "light",
+  theme: "dark",
 };
 
 const CUBIC = {
@@ -102,31 +102,45 @@ const PALETTE = {
     code: "bg-[#efeeec] text-ink",
     activeTab: "bg-ink text-paper",
     toast: "border-line-strong bg-white text-ink",
+    badge: "bg-cobalt text-white",
+    focus: "focus-visible:border-cobalt",
+    toggleOn: "bg-cobalt",
+    accent: "accent-cobalt",
+    warn: "text-amber-600",
+    check: "text-cobalt",
+    link: "underline decoration-cobalt underline-offset-4 transition-colors hover:text-cobalt",
   },
   dark: {
-    card: "border-[#242429] bg-[#101013] text-[#fafaf9]",
-    header: "border-[#242429]",
-    stage: "border-[#242429] bg-[#17171b]",
-    muted: "text-paper/65",
-    faint: "text-paper/65",
-    btn: "border-white/15 bg-white/[0.04] text-paper hover:border-white/35",
-    btnPrimary: "bg-paper text-ink hover:bg-cobalt hover:text-white",
-    input: "border-white/15 bg-white/[0.05] text-paper placeholder:text-paper/60",
-    chip: "border-white/12 bg-white/[0.05] text-paper/65",
+    card: "border-slate-800 bg-slate-800/40 text-slate-200",
+    header: "border-slate-800",
+    stage: "border-slate-800 bg-slate-950/40",
+    muted: "text-slate-400",
+    faint: "text-slate-400",
+    btn: "border-slate-700 bg-slate-800/50 text-slate-200 hover:border-teal/60 hover:text-teal",
+    btnPrimary: "bg-teal text-navy hover:bg-[#8dffe9]",
+    input: "border-slate-700 bg-slate-950/40 text-slate-100 placeholder:text-slate-400",
+    chip: "border-slate-700 bg-slate-800/50 text-slate-300",
     ok: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
     bad: "border-red-500/30 bg-red-500/10 text-red-300",
-    info: "border-cobalt/40 bg-cobalt/15 text-[#9db9fb]",
-    neutral: "border-white/12 bg-white/[0.05] text-paper/65",
-    row: "border-white/10 bg-white/[0.04]",
-    rail: "bg-white/10",
-    knob: "bg-paper",
-    dotA: "bg-[#5b8bf5]",
-    dotB: "bg-paper",
-    overlay: "bg-black/55",
-    drawer: "bg-[#151519] text-paper border-white/15",
-    code: "bg-white/10 text-paper",
-    activeTab: "bg-paper text-ink",
-    toast: "border-white/15 bg-[#1a1a1f] text-paper",
+    info: "border-teal/30 bg-teal/10 text-teal",
+    neutral: "border-slate-700 bg-slate-800/50 text-slate-300",
+    row: "border-slate-800 bg-slate-950/40",
+    rail: "bg-slate-700",
+    knob: "bg-slate-200",
+    dotA: "bg-teal",
+    dotB: "bg-slate-300",
+    overlay: "bg-slate-950/75",
+    drawer: "border-slate-700 bg-slate-900 text-slate-100",
+    code: "bg-slate-800 text-slate-200",
+    activeTab: "bg-teal text-navy",
+    toast: "border-slate-700 bg-[#172033] text-slate-100",
+    badge: "bg-teal text-navy",
+    focus: "focus-visible:border-teal",
+    toggleOn: "bg-teal",
+    accent: "accent-teal",
+    warn: "text-amber-300",
+    check: "text-teal",
+    link: "underline decoration-teal/60 underline-offset-4 transition-colors hover:text-teal",
   },
 } as const;
 
@@ -168,7 +182,9 @@ function LabCard({
     >
       <header className={`flex items-start justify-between gap-4 border-b px-5 py-4 sm:px-6 ${pal.header}`}>
         <div className="flex min-w-0 items-start gap-3">
-          <span className="mt-0.5 inline-flex h-6 shrink-0 items-center rounded-md bg-cobalt px-1.5 font-mono text-[10.5px] tracking-[0.08em] text-white">
+          <span
+            className={`mt-0.5 inline-flex h-6 shrink-0 items-center rounded-md px-1.5 font-mono text-[10.5px] tracking-[0.08em] ${pal.badge}`}
+          >
             {index}
           </span>
           <div className="min-w-0">
@@ -312,7 +328,7 @@ function OptimisticLab({ pal }: LabProps) {
           id="optimistic-input"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          className={`h-10 w-full min-w-0 rounded-lg border px-3 text-[14px] outline-none transition-colors focus-visible:border-cobalt sm:flex-1 ${pal.input}`}
+          className={`h-10 w-full min-w-0 rounded-lg border px-3 text-[14px] transition-colors sm:flex-1 ${pal.focus} ${pal.input}`}
           placeholder="Draft title"
           autoComplete="off"
         />
@@ -330,8 +346,8 @@ function OptimisticLab({ pal }: LabProps) {
           {phase === "saving" && (
             <>
               <span className="relative flex h-2 w-2" aria-hidden="true">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cobalt opacity-60 motion-reduce:hidden" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-cobalt" />
+                <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 motion-reduce:hidden ${pal.dotA}`} />
+                <span className={`relative inline-flex h-2 w-2 rounded-full ${pal.dotA}`} />
               </span>
               Saving “{shown}” · snapshot kept: “{snapshot ?? shown}”
             </>
@@ -478,7 +494,7 @@ function SearchLab({ pal }: LabProps) {
             placeholder="Try: sh … then shirt"
             autoComplete="off"
             spellCheck={false}
-            className={`h-10 w-full rounded-lg border pl-9 pr-3 text-[14px] outline-none transition-colors focus-visible:border-cobalt ${pal.input}`}
+            className={`h-10 w-full rounded-lg border pl-9 pr-3 text-[14px] transition-colors ${pal.focus} ${pal.input}`}
           />
         </div>
         <button
@@ -491,7 +507,7 @@ function SearchLab({ pal }: LabProps) {
           Stale-response guard
           <span
             aria-hidden="true"
-            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${guard ? "bg-cobalt" : pal.rail}`}
+            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${guard ? pal.toggleOn : pal.rail}`}
           >
             <span
               className={`absolute h-4 w-4 rounded-full bg-white shadow transition-transform ${guard ? "translate-x-[18px]" : "translate-x-[2px]"}`}
@@ -527,7 +543,7 @@ function SearchLab({ pal }: LabProps) {
       <ol className={`mt-3 space-y-1 font-mono text-[11px] leading-relaxed ${pal.muted}`} aria-label="Request log">
         {log.length === 0 ? <li className={pal.faint}>Request log will appear here…</li> : null}
         {log.map((line, index) => (
-          <li key={`${index}-${line}`} className={line.includes("ignored") ? "text-amber-600 dark:text-amber-400" : undefined}>
+          <li key={`${index}-${line}`} className={line.includes("ignored") ? pal.warn : undefined}>
             {line}
           </li>
         ))}
@@ -800,7 +816,7 @@ const TAB_DATA = [
   {
     id: "overview",
     label: "Overview",
-    body: "A demo product panel used only to show the shared indicator moving between tabs. The cobalt pill is one element that changes parent with layoutId.",
+    body: "A demo product panel used only to show the shared indicator moving between tabs. The selected pill is one element that changes parent with layoutId.",
     points: ["One layoutId shared by all tabs", "Arrow keys move selection and focus", "Panels fade and shift by the global distance"],
   },
   {
@@ -878,7 +894,7 @@ function TabsLab({ settings, reduce, pal }: LabProps) {
                   transition={motionTransition(settings, reduce)}
                 />
               ) : null}
-              <span className={`relative z-10 ${selected ? (settings.theme === "dark" ? "text-ink" : "text-paper") : ""}`}>
+              <span className={`relative z-10 ${selected ? (settings.theme === "dark" ? "text-navy" : "text-paper") : ""}`}>
                 {tab.label}
               </span>
             </button>
@@ -906,7 +922,7 @@ function TabsLab({ settings, reduce, pal }: LabProps) {
             <ul className="mt-3 space-y-1.5">
               {current.points.map((point) => (
                 <li key={point} className="flex items-start gap-2 text-[12.5px] leading-snug">
-                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cobalt" aria-hidden="true" />
+                  <Check className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${pal.check}`} aria-hidden="true" />
                   <span>{point}</span>
                 </li>
               ))}
@@ -1059,7 +1075,7 @@ function ReducedMotionLab({
         >
           <span
             aria-hidden="true"
-            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${reduce ? "bg-cobalt" : pal.rail}`}
+            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${reduce ? pal.toggleOn : pal.rail}`}
           >
             <span
               className={`absolute h-4 w-4 rounded-full bg-white shadow transition-transform ${reduce ? "translate-x-[18px]" : "translate-x-[2px]"}`}
@@ -1089,7 +1105,7 @@ function ReducedMotionLab({
           }
           className="flex items-center gap-3"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-cobalt font-mono text-[12px] text-white">
+          <span className={`flex h-10 w-10 items-center justify-center rounded-lg font-mono text-[12px] ${pal.badge}`}>
             07
           </span>
           <div>
@@ -1168,7 +1184,7 @@ function Toast({
       transition={motionTransition(settings, reduce)}
       className={`flex items-center gap-3 rounded-lg border px-3 py-2.5 text-[13px] shadow-sm ${pal.toast}`}
     >
-      <Bell className="h-4 w-4 shrink-0 text-cobalt" aria-hidden="true" />
+      <Bell className={`h-4 w-4 shrink-0 ${pal.check}`} aria-hidden="true" />
       <span className="min-w-0 flex-1 leading-snug">{toast.text}</span>
       <button
         type="button"
@@ -1314,17 +1330,17 @@ export default function MotionLab() {
     settings.theme !== DEFAULTS.theme;
 
   return (
-    <div className={`border-y border-line transition-colors ${settings.theme === "dark" ? "bg-[#0a0a0c] text-paper" : "bg-[#f4f3f1] text-ink"}`}>
+    <div className={`transition-colors ${settings.theme === "dark" ? "bg-navy text-slate-300" : "bg-[#f4f3f1] text-ink"}`}>
       {/* Global controls */}
       <section
         aria-label="Global motion controls"
         className={`no-print sticky top-16 z-30 border-b backdrop-blur-xl ${
           settings.theme === "dark"
-            ? "border-white/10 bg-[#0a0a0c]/90"
+            ? "border-slate-800 bg-navy/90"
             : "border-line bg-[#f4f3f1]/92"
         }`}
       >
-        <div className="mx-auto flex max-w-site flex-wrap items-center gap-x-6 gap-y-3 px-5 py-3 sm:px-8">
+        <div className="mx-auto flex max-w-site flex-wrap items-center gap-x-4 gap-y-3 px-5 py-3 sm:px-8">
           <div className="flex items-center gap-2.5">
             <TinyLabel pal={pal}>Duration</TinyLabel>
             <input
@@ -1336,7 +1352,7 @@ export default function MotionLab() {
               onChange={(event) => update("duration", Number(event.target.value))}
               aria-label="Animation duration in milliseconds"
               aria-valuetext={`${settings.duration} milliseconds`}
-              className="h-1.5 w-24 cursor-pointer accent-cobalt sm:w-28"
+              className={`h-1.5 w-24 cursor-pointer sm:w-28 ${pal.accent}`}
             />
             <output className={`w-14 font-mono text-[11.5px] ${pal.muted}`}>{settings.duration} ms</output>
           </div>
@@ -1352,7 +1368,7 @@ export default function MotionLab() {
               onChange={(event) => update("distance", Number(event.target.value))}
               aria-label="Motion distance in pixels"
               aria-valuetext={`${settings.distance} pixels`}
-              className="h-1.5 w-20 cursor-pointer accent-cobalt sm:w-24"
+              className={`h-1.5 w-20 cursor-pointer sm:w-24 ${pal.accent}`}
             />
             <output className={`w-10 font-mono text-[11.5px] ${pal.muted}`}>{settings.distance}px</output>
           </div>
@@ -1363,7 +1379,7 @@ export default function MotionLab() {
               value={settings.easing}
               onChange={(event) => update("easing", event.target.value as EasingKey)}
               aria-label="Easing curve for tween animations"
-              className={`h-8 rounded-lg border px-2 text-[12px] outline-none transition-colors focus-visible:border-cobalt ${pal.input}`}
+              className={`h-8 rounded-lg border px-2 text-[12px] transition-colors ${pal.focus} ${pal.input}`}
             >
               <option value="expo">Out expo</option>
               <option value="standard">Standard</option>
@@ -1382,7 +1398,7 @@ export default function MotionLab() {
           >
             <span
               aria-hidden="true"
-              className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors ${reduce ? "bg-cobalt" : pal.rail}`}
+              className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors ${reduce ? pal.toggleOn : pal.rail}`}
             >
               <span className={`absolute h-3 w-3 rounded-full bg-white shadow transition-transform ${reduce ? "translate-x-[15px]" : "translate-x-[2px]"}`} />
             </span>
@@ -1417,7 +1433,7 @@ export default function MotionLab() {
           </div>
         </div>
         {reduce ? (
-          <p className={`mx-auto max-w-site px-5 pb-2.5 font-mono text-[10.5px] sm:px-8 ${settings.theme === "dark" ? "text-[#9db9fb]" : "text-cobalt-strong"}`}>
+          <p className={`mx-auto max-w-site px-5 pb-2.5 font-mono text-[10.5px] sm:px-8 ${settings.theme === "dark" ? "text-teal" : "text-cobalt-strong"}`}>
             {systemReduce || prefersReduced
               ? "System preference detected: reduce — transforms are disabled and durations are 0 ms on this page."
               : "Reduced motion simulated: transforms are disabled and durations are 0 ms on this page."}
@@ -1449,7 +1465,7 @@ export default function MotionLab() {
             components/lab/motion-lab.tsx
           </code>{" "}
           — read how it is put together in the{" "}
-          <a href="/work/motion-lab" className="underline decoration-cobalt underline-offset-4 transition-colors hover:text-cobalt">
+          <a href="/work/motion-lab" className={pal.link}>
             Motion Lab build notes
           </a>
           .

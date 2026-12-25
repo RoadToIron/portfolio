@@ -10,18 +10,18 @@ type CalloutProps = {
 const TONES = {
   note: {
     icon: Info,
-    wrap: "border-line-strong/70 bg-white",
-    badge: "bg-cobalt/10 text-cobalt-strong",
+    wrap: "border-slate-700/80 bg-slate-800/40",
+    badge: "bg-teal/10 text-teal",
   },
   status: {
     icon: TriangleAlert,
-    wrap: "border-amber-300/70 bg-amber-50/60",
-    badge: "bg-amber-500/15 text-amber-700",
+    wrap: "border-amber-400/25 bg-amber-400/[0.07]",
+    badge: "bg-amber-400/15 text-amber-300",
   },
   limit: {
     icon: CircleAlert,
-    wrap: "border-line-strong/70 bg-[#f7f6f4]",
-    badge: "bg-ink/5 text-ink/70",
+    wrap: "border-slate-800 bg-slate-800/25",
+    badge: "bg-slate-700/60 text-slate-300",
   },
 } as const;
 
@@ -36,7 +36,7 @@ export default function Callout({ title, tone = "note", children }: CalloutProps
         </span>
         <div className="min-w-0">
           {title ? (
-            <p className="text-[14px] font-semibold tracking-[-0.01em] text-ink">{title}</p>
+            <p className="text-[14px] font-semibold tracking-[-0.01em] text-slate-100">{title}</p>
           ) : null}
           <div className={`prose-compact text-[0.94rem] ${title ? "mt-1" : ""}`}>{children}</div>
         </div>

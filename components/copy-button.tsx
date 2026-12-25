@@ -15,7 +15,7 @@ export default function CopyButton({ label = "Copy code" }: { label?: string }) 
       type="button"
       data-copy=""
       data-copy-label={label}
-      className="copy-button inline-flex h-7 items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-2.5 font-mono text-[11px] text-paper/70 transition-colors hover:border-white/30 hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa7ff]"
+      className="copy-button inline-flex h-7 items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-2.5 font-mono text-[11px] text-paper/70 transition-colors hover:border-white/30 hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
       aria-label={label}
     >
       <Copy className="copy-icon h-3.5 w-3.5" aria-hidden="true" />

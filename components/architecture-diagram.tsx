@@ -63,40 +63,40 @@ const LAYERS = [
 export default function ArchitectureDiagram() {
   return (
     <figure className="not-prose my-8">
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-ink text-paper">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-5 py-4 sm:px-6">
-          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-paper/65">
+      <div className="overflow-hidden rounded-2xl border border-slate-800 bg-navy text-slate-200">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-5 py-4 sm:px-6">
+          <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-slate-400">
             LOCATE — request path, top to bottom
           </p>
-          <p className="font-mono text-[10.5px] text-paper/65">Reconstructed from source files</p>
+          <p className="font-mono text-[10.5px] text-slate-400">Reconstructed from source files</p>
         </div>
 
         <div className="bg-grid-dark p-4 sm:p-6">
           <ol className="grid gap-3 lg:grid-cols-4 lg:gap-4">
             {LAYERS.map((layer, index) => (
               <li key={layer.step} className="relative flex">
-                <div className="flex w-full flex-col rounded-xl border border-white/12 bg-[#121214]/95 p-4">
+                <div className="flex w-full flex-col rounded-xl border border-slate-800 bg-slate-800/40 p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10.5px] tracking-[0.14em] text-[#7aa7ff]">
+                    <span className="font-mono text-[10.5px] tracking-[0.14em] text-teal">
                       {layer.step}
                     </span>
                     {index < LAYERS.length - 1 ? (
-                      <span aria-hidden="true" className="hidden font-mono text-[13px] text-paper/55 lg:inline">
+                      <span aria-hidden="true" className="hidden font-mono text-[13px] text-slate-500 lg:inline">
                         →
                       </span>
                     ) : null}
                   </div>
-                  <h3 className="mt-2 text-[15px] font-semibold tracking-[-0.01em] text-paper">
+                  <h3 className="mt-2 text-[15px] font-semibold tracking-[-0.01em] text-slate-100">
                     {layer.title}
                   </h3>
-                  <p className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-paper/65">
+                  <p className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-slate-400">
                     {layer.subtitle}
                   </p>
-                  <ul className="mt-4 space-y-3 border-t border-white/10 pt-4">
+                  <ul className="mt-4 space-y-3 border-t border-slate-800 pt-4">
                     {layer.items.map((item) => (
                       <li key={item.name}>
-                        <p className="font-mono text-[11.5px] text-paper/90">{item.name}</p>
-                        <p className="mt-0.5 text-[12.5px] leading-snug text-paper/65">{item.detail}</p>
+                        <p className="font-mono text-[11.5px] text-slate-200">{item.name}</p>
+                        <p className="mt-0.5 text-[12.5px] leading-snug text-slate-400">{item.detail}</p>
                       </li>
                     ))}
                   </ul>
@@ -105,21 +105,21 @@ export default function ArchitectureDiagram() {
             ))}
           </ol>
 
-          <div className="mt-4 flex flex-col gap-2 rounded-xl border border-cobalt/40 bg-cobalt/[0.08] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#7aa7ff]">
+          <div className="mt-4 flex flex-col gap-2 rounded-xl border border-teal/25 bg-teal/[0.06] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-teal">
               Trust boundary — Clerk
             </p>
-            <p className="text-[13px] leading-snug text-paper/70">
-              Session JWT (RS256) → <code className="font-mono text-[12px] text-paper">auth.py</code>{" "}
+            <p className="text-[13px] leading-snug text-slate-300">
+              Session JWT (RS256) → <code className="font-mono text-[12px] text-slate-100">auth.py</code>{" "}
               verifies against cached JWKS → role from DB and{" "}
-              <code className="font-mono text-[12px] text-paper">ADMIN_EMAILS</code>, never from
+              <code className="font-mono text-[12px] text-slate-100">ADMIN_EMAILS</code>, never from
               client-editable metadata.
             </p>
           </div>
         </div>
       </div>
-      <figcaption className="mt-3 flex gap-2 text-[13px] leading-relaxed text-muted">
-        <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-[2px] bg-cobalt" />
+      <figcaption className="mt-3 flex gap-2 text-[13px] leading-relaxed text-slate-400">
+        <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-[2px] bg-teal" />
         <span>
           One repository per tier: the Next.js frontend owns rendering and client state; FastAPI
           owns validation, authorization and persistence.

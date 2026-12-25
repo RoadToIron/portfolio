@@ -16,30 +16,30 @@ export default function BrowserFrame({
   url,
   children,
   className = "",
-  tone = "light",
+  tone = "dark",
   compact = false,
 }: BrowserFrameProps) {
   const dark = tone === "dark";
   return (
     <div
-      className={`overflow-hidden rounded-xl border shadow-[0_30px_70px_-45px_rgba(10,10,10,0.55)] ${
-        dark ? "border-white/12 bg-[#141416]" : "border-line-strong/70 bg-white"
+      className={`overflow-hidden rounded-xl border shadow-[0_30px_70px_-45px_rgba(0,0,0,0.85)] ${
+        dark ? "border-slate-800 bg-slate-900" : "border-line-strong/70 bg-white"
       } ${className}`}
     >
       <div
         className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b px-3.5 ${
           compact ? "h-8" : "h-9"
-        } ${dark ? "border-white/10 bg-[#18181b]" : "border-line bg-[#f5f4f2]"}`}
+        } ${dark ? "border-slate-800 bg-slate-950/60" : "border-line bg-[#f5f4f2]"}`}
       >
         <span aria-hidden="true" className="flex shrink-0 gap-1.5">
-          <span className={`h-2.5 w-2.5 rounded-full ${dark ? "bg-white/15" : "bg-line-strong"}`} />
-          <span className={`h-2.5 w-2.5 rounded-full ${dark ? "bg-white/15" : "bg-line-strong"}`} />
-          <span className={`h-2.5 w-2.5 rounded-full ${dark ? "bg-white/15" : "bg-line-strong"}`} />
+          <span className={`h-2.5 w-2.5 rounded-full ${dark ? "bg-slate-600" : "bg-line-strong"}`} />
+          <span className={`h-2.5 w-2.5 rounded-full ${dark ? "bg-slate-600" : "bg-line-strong"}`} />
+          <span className={`h-2.5 w-2.5 rounded-full ${dark ? "bg-slate-600" : "bg-line-strong"}`} />
         </span>
         {url ? (
           <span
             className={`mx-auto block h-5 min-w-0 max-w-full truncate rounded-full px-3 font-mono text-[10px] leading-5 tracking-[0.04em] ${
-              dark ? "bg-white/[0.06] text-paper/65" : "bg-white text-muted"
+              dark ? "bg-slate-800 text-slate-300" : "bg-white text-muted"
             }`}
           >
             {url}

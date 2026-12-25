@@ -63,13 +63,13 @@ export default function WalkthroughVideo({
 
   return (
     <figure className="not-prose my-8">
-      <div className="overflow-hidden rounded-xl border border-white/12 bg-[#0d0d0f] shadow-[0_36px_80px_-48px_rgba(10,10,10,0.75)]">
-        <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-[#151517] px-4 py-2.5">
-          <span className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-paper/65">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-cobalt" />
+      <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#0b1220] shadow-[0_36px_80px_-48px_rgba(0,0,0,0.9)]">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/80 px-4 py-2.5">
+          <span className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-slate-300">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-teal" />
             Recorded walkthrough · local build
           </span>
-          <span className="font-mono text-[10.5px] text-paper/65">1280×720 · {length ?? "MP4"}</span>
+          <span className="font-mono text-[10.5px] text-slate-400">1280×720 · {length ?? "MP4"}</span>
         </div>
 
         <div className="relative aspect-video w-full bg-black">
@@ -99,14 +99,14 @@ export default function WalkthroughVideo({
               className="group absolute inset-0 flex items-center justify-center bg-gradient-to-t from-black/55 via-black/5 to-transparent focus-visible:outline-offset-[-6px]"
               aria-label="Play the LOCATE walkthrough"
             >
-              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-paper text-ink shadow-xl transition-transform duration-200 group-hover:scale-105 group-hover:bg-cobalt group-hover:text-white">
+              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-teal text-navy shadow-xl transition-transform duration-200 group-hover:scale-105 group-hover:bg-[#8dffe9]">
                 <Play className="ml-0.5 h-6 w-6" fill="currentColor" aria-hidden="true" />
               </span>
             </button>
           ) : null}
         </div>
 
-        <div className="border-t border-white/10 bg-[#111113] p-3 sm:p-4">
+        <div className="border-t border-slate-800 bg-slate-950/60 p-3 sm:p-4">
           <p className="sr-only" id="walkthrough-chapters-label">
             Video chapters
           </p>
@@ -121,11 +121,11 @@ export default function WalkthroughVideo({
                   aria-pressed={isActive}
                   className={`inline-flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12px] transition-colors ${
                     isActive
-                      ? "bg-cobalt text-white"
-                      : "bg-white/[0.04] text-paper/65 hover:bg-white/[0.09] hover:text-paper"
+                      ? "bg-teal font-medium text-navy"
+                      : "bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-slate-100"
                   }`}
                 >
-                  <span className={`font-mono text-[10.5px] ${isActive ? "text-white" : "text-paper/65"}`}>
+                  <span className={`font-mono text-[10.5px] ${isActive ? "text-navy/80" : "text-slate-400"}`}>
                     {formatTime(chapter.at)}
                   </span>
                   {chapter.label}
@@ -136,8 +136,8 @@ export default function WalkthroughVideo({
         </div>
       </div>
       {caption ? (
-        <figcaption className="mt-3 flex gap-2 text-[13px] leading-relaxed text-muted">
-          <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-[2px] bg-cobalt" />
+        <figcaption className="mt-3 flex gap-2 text-[13px] leading-relaxed text-slate-400">
+          <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-[2px] bg-teal" />
           <span>{caption}</span>
         </figcaption>
       ) : null}

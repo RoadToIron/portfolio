@@ -25,7 +25,7 @@ export default function Figure({
   url,
   priority = false,
   sizes = "(min-width: 1100px) 1040px, 100vw",
-  tone = "light",
+  tone = "dark",
   className = "",
 }: FigureProps) {
   const image = (
@@ -47,13 +47,13 @@ export default function Figure({
           {image}
         </BrowserFrame>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-line-strong/70 bg-white shadow-[0_30px_70px_-48px_rgba(10,10,10,0.5)]">
+        <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-800/40 shadow-[0_30px_70px_-48px_rgba(0,0,0,0.9)]">
           {image}
         </div>
       )}
       {caption ? (
-        <figcaption className="mt-3 flex gap-2 text-[13px] leading-relaxed text-muted">
-          <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-[2px] bg-cobalt" />
+        <figcaption className="mt-3 flex gap-2 text-[13px] leading-relaxed text-slate-400">
+          <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-[2px] bg-teal" />
           <span>{caption}</span>
         </figcaption>
       ) : null}

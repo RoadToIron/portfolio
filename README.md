@@ -34,12 +34,12 @@ The live URL is set after the first Vercel deployment — see [`docs/launch-chec
 
 | Route | What it is |
 | --- | --- |
-| `/` | Hero, proof strip, flagship LOCATE card, three frontend deep dives, backend depth cards, selected work, evidence-linked skills, about + contact |
-| `/work/locate` | Flagship case study (MDX): status, context, 85 s chaptered walkthrough, screenshot tabs, nine engineering cards (`Problem → Decision → Tradeoff → Evidence`), schema map, quality, tradeoffs, results |
-| `/work/motion-lab` | Build notes for the lab: lab index, seven engineering cards, accessibility contract, build notes, tradeoffs, verification table |
-| `/lab` | The live Motion & Interaction Lab (client component) |
-| `/about` | Short bio, focus areas, working habits, timeline, contact |
-| `/resume` | One-page resume rendered from TSX with a print stylesheet |
+| `/` | Dark navy + teal homepage: sticky sidebar (name, role, scroll-spy section nav, socials) and a single column with About, Experience, Work and Contact; links out to both case studies, `/lab`, `/about` and `/resume` |
+| `/work/locate` | Dark navy flagship case study (MDX): status, context, 85 s chaptered walkthrough, screenshot tabs, nine engineering cards (`Problem → Decision → Tradeoff → Evidence`), schema map, quality, tradeoffs, results |
+| `/work/motion-lab` | Dark build notes for the lab: lab index, seven engineering cards, accessibility contract, build notes, tradeoffs, verification table |
+| `/lab` | The live Motion & Interaction Lab (client component), dark navy by default with a lab-local light/dark palette switch |
+| `/about` | Light page: short bio, focus areas, working habits, timeline, contact |
+| `/resume` | Light page: one-page resume rendered from TSX with a print stylesheet |
 | `/resume.pdf` | Static PDF generated from `/resume` |
 | `/opengraph-image` | Dynamic 1200×630 OG image |
 | `/sitemap.xml`, `/robots.txt` | Generated metadata routes |
@@ -88,7 +88,11 @@ app/
   about/page.tsx          About
   resume/page.tsx         Resume (print-ready sheet)
 components/
-  site-header.tsx, site-footer.tsx, reveal.tsx, section-heading.tsx
+  site-header.tsx, site-footer.tsx  Dark navy + teal chrome for inner routes
+  shell-gate.tsx          Hides the shared header/footer on / (homepage has its own)
+  home/spotlight.tsx      Cursor-following teal glow (fine pointers only, reduced-motion aware)
+  home/section-nav.tsx    Scroll-spy sidebar nav (About / Experience / Work / Contact)
+  reveal.tsx, section-heading.tsx
   engineering-card.tsx, callout.tsx, figure.tsx, code-block.tsx, copy-button.tsx
   copy-delegate.tsx       One client listener for every code copy button (mounted in layout)
   browser-frame.tsx, screenshot-tabs.tsx, walkthrough-video.tsx
@@ -109,7 +113,7 @@ docs/                     Launch, GitHub, LinkedIn and runbook documents (see be
 ## Editing content
 
 - **Facts and links:** `lib/site.ts` (email, phone, GitHub, LinkedIn, canonical URL, nav).
-- **Homepage:** `app/page.tsx` — arrays at the top of the file hold the deep dives, backend cards, stack chips and skill-to-evidence links.
+- **Homepage:** `app/page.tsx` — arrays at the top of the file hold the toolkit pills, experience entries and project cards. Section ids (`about`, `experience`, `work`, `contact`) and their numbers are mirrored in `components/home/section-nav.tsx`; keep them in sync. The layout borrows the two-column sticky sidebar of Brittany Chiang's v5 portfolio with v4-style numbered monospace accents. `/lab` and both case studies use the dark navy/teal treatment; `/about` and `/resume` keep the light editorial layout while sharing the dark header and footer.
 - **LOCATE case study:** `content/work/locate.mdx`. Anchors such as `#cart`, `#search` and `#results` are referenced from the homepage, so keep ids stable when editing. Screenshot tabs reference files in `public/screenshots/`.
 - **Resume:** `app/resume/page.tsx`, then run `npm run resume:pdf` against a running server to refresh `public/resume.pdf`. The script checks one-page fit; if it complains, trim a bullet rather than shrinking the type.
 - **Motion Lab:** `components/lab/motion-lab.tsx` holds the shared `Settings` and all eight labs; `app/work/motion-lab/page.tsx` documents decisions and quotes code from it. If you change a lab, update the matching excerpt and verification table.
@@ -121,7 +125,7 @@ Everything in `public/` is real output, not mockups:
 
 - `public/screenshots/locate-*.webp` — captured from the locally seeded LOCATE build (1440×900 desktop, 780×1688 mobile; one tall analytics capture). Product photos inside those captures are the seeded demo images the local database stores.
 - `public/demo/locate-walkthrough.mp4` — 84.8 s, 1280×720 walkthrough recorded in one browser pass against the local build, trimmed between scenes. Poster: `locate-walkthrough-poster.webp`.
-- `public/screenshots/lab-*.webp` — captured from `/lab` on this site at 1440×900 (plus two cards at 508 px wide and one 390×844 mobile capture).
+- `public/screenshots/lab-*.webp` — captured from `/lab` on this site at 1440×900 (dark default workspace and light lab palette, plus two cards at 508 px wide and one 390×844 mobile capture).
 - `public/resume.pdf` — printed from `/resume` with Playwright.
 
 If you re-capture media, keep the filenames or update the references in the content files.
@@ -144,6 +148,10 @@ and verifies `.no-print` chrome is hidden, then writes the PDF and checks its pa
 
 - Skip link, semantic landmarks, one `h1` per page, labelled navigation and named sections.
 - Keyboard-operable header menu (Escape closes, focus returns, body scroll locked) and lab controls.
+- Homepage sidebar nav is an in-page anchor list with `aria-current="location"` on the active section;
+  its cursor spotlight only runs for fine pointers and never under `prefers-reduced-motion`, and section
+  labels are decorative text alongside plain `<a href="#id">` links.
+- Teal focus rings are scoped to dark surfaces (`[data-dark-surface]`): the dark header/footer, homepage, `/lab` and both case studies. The light `/about` and `/resume` pages keep the cobalt ring.
 - The lab documents its own contract on `/work/motion-lab#a11y`: focus trap, Escape, roving tab
   index, live regions, switches, target sizes, and reduced-motion handling.
 - `prefers-reduced-motion` is honoured in CSS and in the lab's JS transitions; the site reveal

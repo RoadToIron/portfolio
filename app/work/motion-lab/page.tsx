@@ -288,46 +288,46 @@ const verification = [
 
 export default function MotionLabCaseStudyPage() {
   return (
-    <>
+    <div data-dark-page data-dark-surface className="bg-navy text-slate-400">
       {/* Hero */}
-      <header className="relative overflow-hidden border-b border-line bg-ink text-paper">
+      <header className="relative overflow-hidden border-b border-slate-800 bg-navy text-slate-200">
         <div
           aria-hidden="true"
           className="bg-grid-dark pointer-events-none absolute inset-0 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent_92%)]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-40 -top-48 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.35)_0%,rgba(37,99,235,0)_68%)]"
+          className="pointer-events-none absolute -right-40 -top-48 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(100,255,218,0.12)_0%,rgba(100,255,218,0)_68%)]"
         />
         <div className="relative mx-auto max-w-site px-5 pb-14 pt-12 sm:px-8 sm:pb-16 sm:pt-16">
-          <nav aria-label="Breadcrumb" className="font-mono text-[11px] uppercase tracking-[0.14em] text-paper/65">
+          <nav aria-label="Breadcrumb" className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400">
             <ol className="flex flex-wrap items-center gap-2">
               <li>
-                <Link href="/" className="transition-colors hover:text-paper">
+                <Link href="/" className="transition-colors hover:text-teal">
                   Home
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
               <li>
-                <Link href="/#work" className="transition-colors hover:text-paper">
+                <Link href="/#work" className="transition-colors hover:text-teal">
                   Work
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
-              <li className="text-paper/80" aria-current="page">
+              <li className="text-slate-300" aria-current="page">
                 Motion &amp; Interaction Lab
               </li>
             </ol>
           </nav>
 
-          <p className="eyebrow mt-8 flex items-center gap-2.5 !text-paper/65">
-            <span aria-hidden="true" className="inline-block h-[2px] w-6 bg-cobalt" />
+          <p className="eyebrow mt-8 flex items-center gap-2.5">
+            <span aria-hidden="true" className="inline-block h-[2px] w-6 bg-teal" />
             Case study · Second project · Live on this site
           </p>
-          <h1 className="display mt-5 max-w-[24ch] text-balance text-[clamp(2.4rem,5.6vw,4rem)] text-paper">
+          <h1 className="display mt-5 max-w-[24ch] text-balance text-[clamp(2.4rem,5.6vw,4rem)] text-slate-100">
             Motion &amp; Interaction Lab: eight patterns you can turn the knobs on.
           </h1>
-          <p className="mt-6 max-w-[64ch] text-pretty text-[17px] leading-[1.7] text-paper/70">
+          <p className="mt-6 max-w-[64ch] text-pretty text-[17px] leading-[1.7] text-slate-400">
             LOCATE shows how I build a commerce product. This lab isolates the interaction decisions
             inside it — optimistic writes that roll back, search that ignores stale replies, drawers
             that keep keyboard focus, tabs with one travelling indicator, spring versus tween,
@@ -336,21 +336,21 @@ export default function MotionLabCaseStudyPage() {
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/lab" className="btn btn-cobalt">
+            <Link href="/lab" className="btn btn-teal">
               <Play className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true" />
               Open the live lab
             </Link>
-            <a href="#build" className="btn btn-on-dark">
+            <a href="#build" className="btn btn-teal-outline">
               Jump to the build notes
               <ArrowRight className="h-4 w-4" data-arrow aria-hidden="true" />
             </a>
           </div>
 
-          <dl className="mt-10 grid gap-x-8 gap-y-5 border-t border-white/10 pt-7 sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="mt-10 grid gap-x-8 gap-y-5 border-t border-slate-800 pt-7 sm:grid-cols-2 lg:grid-cols-4">
             {meta.map((item) => (
               <div key={item.label}>
-                <dt className="eyebrow !text-paper/65">{item.label}</dt>
-                <dd className="mt-1.5 text-[14px] leading-snug text-paper/80">{item.value}</dd>
+                <dt className="eyebrow">{item.label}</dt>
+                <dd className="mt-1.5 text-[14px] leading-snug text-slate-300">{item.value}</dd>
               </div>
             ))}
           </dl>
@@ -367,7 +367,7 @@ export default function MotionLabCaseStudyPage() {
               <li key={item.href} className="shrink-0">
                 <a
                   href={item.href}
-                  className="inline-flex items-center rounded-full border border-line bg-white px-3.5 py-2 text-[12.5px] font-medium text-ink transition-colors hover:border-ink"
+                  className="inline-flex items-center rounded-full border border-slate-800 bg-slate-800/40 px-3.5 py-2 text-[12.5px] font-medium text-slate-300 transition-colors hover:border-teal/60 hover:text-teal"
                 >
                   {item.label}
                 </a>
@@ -381,12 +381,12 @@ export default function MotionLabCaseStudyPage() {
           <aside className="no-print hidden lg:block">
             <nav aria-label="On this page" className="sticky top-24">
               <p className="eyebrow">On this page</p>
-              <ul className="mt-4 space-y-1 border-l border-line">
+              <ul className="mt-4 space-y-1 border-l border-slate-800">
                 {toc.map((item) => (
                   <li key={item.href}>
                     <a
                       href={item.href}
-                      className="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-[13.5px] text-muted transition-colors hover:border-cobalt hover:text-ink"
+                      className="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-[13.5px] text-slate-400 transition-colors hover:border-teal hover:text-slate-100"
                     >
                       {item.label}
                     </a>
@@ -396,7 +396,7 @@ export default function MotionLabCaseStudyPage() {
                           <li key={child.href}>
                             <a
                               href={child.href}
-                              className="-ml-px block border-l-2 border-transparent py-[5px] pl-7 font-mono text-[11.5px] leading-snug text-muted transition-colors hover:border-cobalt hover:text-ink"
+                              className="-ml-px block border-l-2 border-transparent py-[5px] pl-7 font-mono text-[11.5px] leading-snug text-slate-400 transition-colors hover:border-teal hover:text-slate-100"
                             >
                               {child.label}
                             </a>
@@ -408,12 +408,12 @@ export default function MotionLabCaseStudyPage() {
                 ))}
               </ul>
 
-              <div className="mt-8 rounded-xl border border-line bg-white p-4">
-                <p className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted">
-                  <CircleDot className="h-3 w-3 text-cobalt" aria-hidden="true" />
+              <div className="mt-8 rounded-xl border border-slate-800 bg-slate-800/40 p-4">
+                <p className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-slate-400">
+                  <CircleDot className="h-3 w-3 text-teal" aria-hidden="true" />
                   Runs in this tab
                 </p>
-                <p className="mt-2 text-[13px] leading-relaxed text-muted">
+                <p className="mt-2 text-[13px] leading-relaxed text-slate-400">
                   Everything described here is the live component on <code>/lab</code> — not a
                   mockup or a screen recording. No account, no API keys.
                 </p>
@@ -454,18 +454,18 @@ export default function MotionLabCaseStudyPage() {
 
             <Figure
               src="/screenshots/lab-overview.webp"
-              alt="The Motion & Interaction Lab in light theme: a sticky control bar with duration, distance, easing, reduced motion and theme controls above lab cards 01 optimistic save and 02 debounced search."
+              alt="The Motion & Interaction Lab in its default dark theme: site header and sticky control bar with duration, distance, easing, reduced motion and light/dark controls above lab cards 01 optimistic save and 02 debounced search."
               width={1440}
               height={900}
               url="this portfolio — /lab"
               frame
-              caption="Default state at 1440×900: sticky control bar, lab 01 (optimistic save) and lab 02 (debounced search with request log) above the fold."
+              caption="The lab in its default dark theme at 1440×900: sticky control bar, lab 01 (optimistic save) and lab 02 (debounced search with request log)."
             />
 
-            <div className="not-prose my-8 overflow-x-auto rounded-xl border border-line-strong/70 bg-white">
+            <div className="not-prose my-8 overflow-x-auto rounded-xl border border-slate-800 bg-slate-800/40">
               <table className="w-full min-w-[720px] border-collapse text-left text-[13.5px]">
                 <thead>
-                  <tr className="border-b border-line bg-[#f7f6f3] font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">
+                  <tr className="border-b border-slate-800 bg-slate-950/40 font-mono text-[10.5px] uppercase tracking-[0.12em] text-slate-400">
                     <th scope="col" className="px-4 py-3 font-medium">Lab</th>
                     <th scope="col" className="px-4 py-3 font-medium">Pattern</th>
                     <th scope="col" className="px-4 py-3 font-medium">Try this</th>
@@ -474,14 +474,14 @@ export default function MotionLabCaseStudyPage() {
                 </thead>
                 <tbody>
                   {labIndex.map((row) => (
-                    <tr key={row.index} className="border-b border-line last:border-0 align-top">
+                    <tr key={row.index} className="border-b border-slate-800 last:border-0 align-top">
                       <td className="px-4 py-3.5">
-                        <span className="mr-2 font-mono text-[11px] font-medium text-cobalt">{row.index}</span>
-                        <span className="font-medium text-ink">{row.name}</span>
+                        <span className="mr-2 font-mono text-[11px] font-medium text-teal">{row.index}</span>
+                        <span className="font-medium text-slate-100">{row.name}</span>
                       </td>
-                      <td className="px-4 py-3.5 text-muted">{row.pattern}</td>
-                      <td className="px-4 py-3.5 text-muted">{row.note}</td>
-                      <td className="px-4 py-3.5 text-muted">{row.where}</td>
+                      <td className="px-4 py-3.5 text-slate-400">{row.pattern}</td>
+                      <td className="px-4 py-3.5 text-slate-400">{row.note}</td>
+                      <td className="px-4 py-3.5 text-slate-400">{row.where}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -541,7 +541,7 @@ export default function MotionLabCaseStudyPage() {
               <CodeBlock>
                 <code className="language-ts">{TRANSITION_SNIPPET}</code>
               </CodeBlock>
-              <p className="!mb-0 !mt-0 text-[13px] leading-relaxed text-muted">
+              <p className="!mb-0 !mt-0 text-[13px] leading-relaxed text-slate-400">
                 Every tween in the lab is derived from these two functions. Choosing{" "}
                 <code>spring</code> as the global easing gives tween lanes the{" "}
                 <code>standard</code> curve and moves transform-based motion to a spring (stiffness
@@ -648,7 +648,7 @@ export default function MotionLabCaseStudyPage() {
               <CodeBlock>
                 <code className="language-tsx">{SEARCH_SNIPPET}</code>
               </CodeBlock>
-              <p className="!mb-0 !mt-0 text-[13px] leading-relaxed text-muted">
+              <p className="!mb-0 !mt-0 text-[13px] leading-relaxed text-slate-400">
                 Condensed from <code>SearchLab</code> for length — the in-page log lines and the
                 pending-state counters are omitted.
               </p>
@@ -893,10 +893,10 @@ export default function MotionLabCaseStudyPage() {
               Keyboard and screen-reader behaviour are part of each lab rather than a later audit
               pass. These are the rules the component follows and where to see them:
             </p>
-            <div className="not-prose my-8 overflow-x-auto rounded-xl border border-line-strong/70 bg-white">
+            <div className="not-prose my-8 overflow-x-auto rounded-xl border border-slate-800 bg-slate-800/40">
               <table className="w-full min-w-[680px] border-collapse text-left text-[13.5px]">
                 <thead>
-                  <tr className="border-b border-line bg-[#f7f6f3] font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">
+                  <tr className="border-b border-slate-800 bg-slate-950/40 font-mono text-[10.5px] uppercase tracking-[0.12em] text-slate-400">
                     <th scope="col" className="px-4 py-3 font-medium">Commitment</th>
                     <th scope="col" className="px-4 py-3 font-medium">How it is met</th>
                     <th scope="col" className="px-4 py-3 font-medium">Where</th>
@@ -911,7 +911,7 @@ export default function MotionLabCaseStudyPage() {
                     ],
                     [
                       "Focus is visible and managed",
-                      "Cobalt focus-visible borders on inputs; focus moves into the drawer on open, back to the trigger on close; the tab panel is focusable.",
+                      "Teal focus-visible outline and border on inputs; focus moves into the drawer on open, back to the trigger on close; the tab panel is focusable.",
                       "Labs 04, 05",
                     ],
                     [
@@ -945,10 +945,10 @@ export default function MotionLabCaseStudyPage() {
                       "Throughout",
                     ],
                   ].map(([commitment, how, where]) => (
-                    <tr key={commitment} className="border-b border-line align-top last:border-0">
-                      <td className="px-4 py-3.5 font-medium text-ink">{commitment}</td>
-                      <td className="px-4 py-3.5 text-muted">{how}</td>
-                      <td className="px-4 py-3.5 font-mono text-[11.5px] text-muted">{where}</td>
+                    <tr key={commitment} className="border-b border-slate-800 align-top last:border-0">
+                      <td className="px-4 py-3.5 font-medium text-slate-100">{commitment}</td>
+                      <td className="px-4 py-3.5 text-slate-400">{how}</td>
+                      <td className="px-4 py-3.5 font-mono text-[11.5px] text-slate-400">{where}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -972,10 +972,10 @@ export default function MotionLabCaseStudyPage() {
               decisions and the engineering behind the site can be inspected together.
             </p>
 
-            <div className="not-prose my-8 overflow-x-auto rounded-xl border border-line-strong/70 bg-white">
+            <div className="not-prose my-8 overflow-x-auto rounded-xl border border-slate-800 bg-slate-800/40">
               <table className="w-full min-w-[680px] border-collapse text-left text-[13.5px]">
                 <thead>
-                  <tr className="border-b border-line bg-[#f7f6f3] font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">
+                  <tr className="border-b border-slate-800 bg-slate-950/40 font-mono text-[10.5px] uppercase tracking-[0.12em] text-slate-400">
                     <th scope="col" className="px-4 py-3 font-medium">Concern</th>
                     <th scope="col" className="px-4 py-3 font-medium">Choice</th>
                     <th scope="col" className="px-4 py-3 font-medium">Where in the repo</th>
@@ -1005,7 +1005,7 @@ export default function MotionLabCaseStudyPage() {
                     ],
                     [
                       "Styling",
-                      "Tailwind CSS v4 with tokens declared in @theme (paper, ink, cobalt, line, muted); custom utilities for buttons, chips, cards and long-form prose; Geist Sans and Geist Mono loaded through next/font.",
+                      "Tailwind CSS v4 with tokens declared in @theme (ink, paper, navy, teal, cobalt, line, muted); custom utilities for buttons, cards and long-form prose; Geist Sans and Geist Mono loaded through next/font. Dark navy + teal pages (homepage, lab, case studies, header/footer) and light pages (about, résumé) share the same tokens.",
                       "app/globals.css, app/layout.tsx",
                     ],
                     [
@@ -1029,10 +1029,10 @@ export default function MotionLabCaseStudyPage() {
                       "package.json scripts, public/screenshots, public/demo",
                     ],
                   ].map(([concern, choice, where]) => (
-                    <tr key={concern} className="border-b border-line align-top last:border-0">
-                      <td className="px-4 py-3.5 font-medium text-ink">{concern}</td>
-                      <td className="px-4 py-3.5 text-muted">{choice}</td>
-                      <td className="px-4 py-3.5 font-mono text-[11.5px] leading-relaxed text-muted">{where}</td>
+                    <tr key={concern} className="border-b border-slate-800 align-top last:border-0">
+                      <td className="px-4 py-3.5 font-medium text-slate-100">{concern}</td>
+                      <td className="px-4 py-3.5 text-slate-400">{choice}</td>
+                      <td className="px-4 py-3.5 font-mono text-[11.5px] leading-relaxed text-slate-400">{where}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1079,8 +1079,9 @@ export default function MotionLabCaseStudyPage() {
                 has not been done — so I do not claim it.
               </li>
               <li>
-                <strong>The lab theme is local.</strong> Light/dark here exercises tokens and
-                contrast in the labs only; the portfolio itself remains light-only in v1.
+                <strong>The lab theme is local.</strong> The light/dark switch exercises the lab&apos;s
+                own palette and contrast on <code>/lab</code>; the site&apos;s navy/teal vs. light
+                surfaces are fixed per route rather than a site-wide user toggle.
               </li>
             </ul>
 
@@ -1093,10 +1094,10 @@ export default function MotionLabCaseStudyPage() {
               than scores.
             </p>
 
-            <div className="not-prose my-8 overflow-x-auto rounded-xl border border-line-strong/70 bg-white">
+            <div className="not-prose my-8 overflow-x-auto rounded-xl border border-slate-800 bg-slate-800/40">
               <table className="w-full min-w-[720px] border-collapse text-left text-[13.5px]">
                 <thead>
-                  <tr className="border-b border-line bg-[#f7f6f3] font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">
+                  <tr className="border-b border-slate-800 bg-slate-950/40 font-mono text-[10.5px] uppercase tracking-[0.12em] text-slate-400">
                     <th scope="col" className="px-4 py-3 font-medium">Check</th>
                     <th scope="col" className="px-4 py-3 font-medium">Expected</th>
                     <th scope="col" className="px-4 py-3 font-medium">Observed</th>
@@ -1104,10 +1105,10 @@ export default function MotionLabCaseStudyPage() {
                 </thead>
                 <tbody>
                   {verification.map((row) => (
-                    <tr key={row.check} className="border-b border-line align-top last:border-0">
-                      <td className="px-4 py-3.5 font-medium text-ink">{row.check}</td>
-                      <td className="px-4 py-3.5 text-muted">{row.expected}</td>
-                      <td className="px-4 py-3.5 text-muted">{row.observed}</td>
+                    <tr key={row.check} className="border-b border-slate-800 align-top last:border-0">
+                      <td className="px-4 py-3.5 font-medium text-slate-100">{row.check}</td>
+                      <td className="px-4 py-3.5 text-slate-400">{row.expected}</td>
+                      <td className="px-4 py-3.5 text-slate-400">{row.observed}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1115,29 +1116,29 @@ export default function MotionLabCaseStudyPage() {
             </div>
 
             <Figure
-              src="/screenshots/lab-dark.webp"
-              alt="The Motion & Interaction Lab in dark theme, with the same control bar and first two lab cards rendered on near-black panels."
+              src="/screenshots/lab-light.webp"
+              alt="The /lab route after switching the lab theme to light: the navy hero and header stay dark while the control bar and lab cards use the original light palette, with the Light button active and white cards below."
               width={1440}
               height={900}
-              url="this portfolio — /lab (dark)"
+              url="this portfolio — /lab (light theme)"
               frame
-              caption="The same view after switching the lab theme to dark. Theme is part of the shared Settings object, so every lab repaints from its palette."
+              caption="Light is still one click away: theme lives in the shared Settings object, so the light toggle restores the original light palette for the control bar and every lab while the route chrome stays navy."
             />
 
-            <div className="not-prose my-10 flex flex-col gap-5 rounded-2xl border border-line bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <div className="not-prose my-10 flex flex-col gap-5 rounded-2xl border border-slate-800 bg-slate-800/40 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
               <div>
                 <p className="eyebrow">Links</p>
-                <p className="mt-2 max-w-[46ch] text-[1.05rem] font-medium leading-snug tracking-[-0.015em] text-ink">
+                <p className="mt-2 max-w-[46ch] text-[1.05rem] font-medium leading-snug tracking-[-0.015em] text-slate-100">
                   The lab is live on this site. The flagship case study shows the same decisions
                   inside a full commerce product.
                 </p>
               </div>
               <div className="flex shrink-0 flex-wrap gap-3">
-                <Link href="/lab" className="btn btn-primary">
+                <Link href="/lab" className="btn btn-teal">
                   <FlaskConical className="h-4 w-4" aria-hidden="true" />
                   Open Motion Lab
                 </Link>
-                <Link href="/work/locate" className="btn btn-secondary">
+                <Link href="/work/locate" className="btn btn-teal-outline">
                   LOCATE case study
                   <ArrowRight className="h-4 w-4" data-arrow aria-hidden="true" />
                 </Link>
@@ -1160,22 +1161,22 @@ export default function MotionLabCaseStudyPage() {
         </div>
 
         {/* Footer nav */}
-        <div className="mt-20 flex flex-col gap-5 rounded-2xl border border-line bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="mt-20 flex flex-col gap-5 rounded-2xl border border-slate-800 bg-slate-800/40 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
             <p className="eyebrow">Previous</p>
-            <p className="mt-2 max-w-[46ch] text-[1.05rem] font-medium leading-snug tracking-[-0.015em] text-ink">
+            <p className="mt-2 max-w-[46ch] text-[1.05rem] font-medium leading-snug tracking-[-0.015em] text-slate-100">
               LOCATE — a multi-brand fashion marketplace with three portals, 63 API endpoints and a
               15-table schema.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">
-            <Link href="/work/locate" className="btn btn-primary">
+            <Link href="/work/locate" className="btn btn-teal">
               Read LOCATE case study
               <ArrowRight className="h-4 w-4" data-arrow aria-hidden="true" />
             </Link>
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }
