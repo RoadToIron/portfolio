@@ -41,7 +41,7 @@ Case study → [YOUR-PORTFOLIO-URL/work/locate](https://YOUR-PORTFOLIO-URL/work/
 Eight keyboard-operable interaction labs with one shared control bar — optimistic save with rollback, a stale-response search guard, a focus-trapped drawer, shared-layout tabs, spring vs tween, reduced motion and a pausable toast queue. Built with React 19, TypeScript and Framer Motion.
 
 Try it live → [YOUR-PORTFOLIO-URL/lab](https://YOUR-PORTFOLIO-URL/lab)  
-Build notes → [YOUR-PORTFOLIO-URL/work/motion-lab](https://YOUR-PORTFOLIO-URL/work/motion-lab)
+Case study → [YOUR-PORTFOLIO-URL/work/motion-lab](https://YOUR-PORTFOLIO-URL/work/motion-lab)
 
 ## Stack I reach for
 
@@ -49,7 +49,7 @@ TypeScript · React · Next.js (App Router) · Tailwind CSS · Framer Motion · 
 
 ## Portfolio
 
-[YOUR-PORTFOLIO-URL](https://YOUR-PORTFOLIO-URL) — case studies, the live lab, about and resume.
+[YOUR-PORTFOLIO-URL](https://YOUR-PORTFOLIO-URL) — case studies, the live lab and resume.
 
 ## Contact
 

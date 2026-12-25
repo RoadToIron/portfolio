@@ -1464,9 +1464,9 @@ export default function MotionLab() {
           <code className={`rounded px-1.5 py-0.5 font-mono text-[12px] ${pal.code}`}>
             components/lab/motion-lab.tsx
           </code>{" "}
-          — read how it is put together in the{" "}
+          — read the quick overview in the{" "}
           <a href="/work/motion-lab" className={pal.link}>
-            Motion Lab build notes
+            Motion Lab case study
           </a>
           .
         </p>

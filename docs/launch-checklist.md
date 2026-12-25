@@ -17,48 +17,53 @@ Run against the final production build served at `http://localhost:3100`:
 
 - [x] `npx tsc --noEmit` — exit 0.
 - [x] `npx eslint` — exit 0.
-- [x] `npm run build` — 12 static routes generated, exit 0.
-- [x] Route/status check — `/`, `/work/locate`, `/work/motion-lab`, `/lab`, `/about`, `/resume`,
+- [x] `npm run build` — 11 static pages generated, exit 0.
+- [x] Route/status check — `/`, `/work/locate`, `/work/motion-lab`, `/lab`, `/resume`,
       `/resume.pdf`, `/sitemap.xml`, `/robots.txt`, `/opengraph-image`, `/icon.svg` all 200 with the
-      expected content type.
-- [x] Internal links and anchors across all six pages resolve (including `#cart`, `#search`,
-      `#results` on `/work/locate` and `#build`, `#a11y` on `/work/motion-lab`).
+      expected content type; `/about` returns 404 and is absent from the header, footer and sitemap.
+- [x] Internal links and anchors across all five pages resolve (including `#tour`,
+      `#how-it-works`, `#stack` on `/work/locate` and `#how-it-works`, `#a11y`, `#stack` on
+      `/work/motion-lab`).
 - [x] `og:title` / `og:description` / `og:image` and `twitter:card` / `twitter:image` present on
       every route; every page has one `h1` and a canonical URL.
 - [x] Responsive overflow check at 1440, 1024, 768 and 360 px — no horizontal scroll on any page.
-- [x] Homepage + shell redesign (dark navy + teal): `body` and page canvas are `#0f172a`; the shared
-      header/footer are hidden on `/` and present on inner routes; sidebar scroll-spy nav marks
-      `aria-current="location"` on click, on scroll and on a direct `/#work` load (all four
-      sections `#about`, `#experience`, `#work`, `#contact` resolve); both project thumbnails load
-      through `next/image`; focus-visible outlines on dark surfaces are teal; the cursor spotlight
-      is hidden on coarse pointers and skipped under reduced motion; the inner-page mobile menu
-      still opens, traps initial focus, closes on Escape with focus restored and closes on
+- [x] Homepage + shell (dark navy + teal): `body` and page canvas are `#0f172a`; the shared
+      header/footer are hidden on `/` and present on inner routes; all four homepage sections
+      `#about`, `#experience`, `#work`, `#contact` resolve; both project thumbnails load through
+      `next/image`; focus-visible outlines on dark surfaces are teal; the cursor spotlight is
+      hidden on coarse pointers and skipped under reduced motion.
+- [x] Homepage content: exactly two Experience entries (LOCATE and INVIA); the university entry is
+      removed; INVIA includes the resume-based summary and tech pills; the About section stays on
+      `/`; “Resume” is plain English everywhere (no accented “Résumé”); project links to
+      `/work/locate#tour` and `/work/motion-lab#a11y` resolve; no link points to `/about`.
+- [x] Brief case studies (`/work/locate`, `/work/motion-lab`): navy `#0f172a` canvas with slate
+      surfaces and teal accents; no EngineeringCards, tables, code blocks, schemas or deep-dive
+      sections. LOCATE shows the status callout, 85 s chaptered walkthrough, 15 screenshots across
+      three screenshot tab groups, six “How it works” bullets and the tech stack. Motion Lab has no
+      screenshots and shows eight “How it works” entries, accessibility notes and its tech stack.
+      A 167-check Chrome pass (routes, content, tabs, anchors, overflow, print fit, console/network
+      health) passed with no console errors, page errors or failed resource loads.
+- [x] `/resume` remains light with the dark header/footer; `/lab` remains dark with its local
+      light/dark lab palette switch.
+- [x] Mobile menu at 360 px: opens with `aria-expanded="true"`, locks body scroll, lists Work, Lab
+      and Resume (no About), closes on Escape with focus returned to the button and closes on
       navigation.
-- [x] Inner dark pages redesign (`/lab`, `/work/locate`, `/work/motion-lab`): navy `#0f172a` canvas
-      with slate surfaces and teal accents; `/lab` defaults to dark and its theme switch restores the
-      original light lab palette while the page body stays navy; all eight lab interactions, the 10
-      LOCATE copy buttons, screenshot tabs, chaptered video, schema map, four Motion Lab tables,
-      9 + 7 EngineeringCards and both Motion Lab callouts render dark and pass an 89/89 Chrome
-      verification pass with no console errors, page errors or failed requests; no horizontal
-      overflow at 1440, 1024, 768 or 360 px. `/about` and `/resume` remain light with the dark
-      header/footer. Lab screenshots were re-captured from the redesigned `/lab` (`lab-overview`,
-      `lab-light`, `lab-drawer`, `lab-tabs`, `lab-toasts`, `lab-mobile`).
-- [x] Mobile menu at 360 px: opens with `aria-expanded="true"`, locks body scroll, keeps focus
-      inside, closes on Escape with focus returned to the button, closes after navigation.
 - [x] Keyboard: first Tab shows the skip link and moves focus to `#main`; LOCATE screenshot tabs
-      work with click and arrow keys and swap the image.
+      work with click and arrow keys and swap the image; tab-panel images load after scrolling into
+      view.
 - [x] Walkthrough video: loads the real 84.8 s 1280×720 MP4 with poster and plays.
-- [x] Code copy buttons (10 on `/work/locate`): clicked and keyboard-activated buttons copy the
-      exact snippet to the clipboard, swap to the copied state, announce through a single live
-      region, reset after 1.8 s and show a failure hint when clipboard access is denied.
-- [x] Motion Lab: all eight labs pass the interaction script (keyboard, focus trap, Escape,
-      optimistic rollback, stale-response guard, toasts, reduced-motion switch), zero issues.
+- [x] Motion Lab: all eight labs passed the interaction script earlier in this verification cycle
+      (keyboard, focus trap, Escape, optimistic rollback, stale-response guard, toasts,
+      reduced-motion switch), zero issues; the final edit to `components/lab/motion-lab.tsx` only
+      changed footer link text.
 - [x] Resume: `npm run resume:pdf` verifies `.no-print` chrome is hidden, the sheet fits one A4
-      page (`695 × 1010` px inside a `695 × 1032` px page box) and `public/resume.pdf` is one page.
+      page (`695 × 845` px inside a `695 × 1032` px page box) and `public/resume.pdf` is one page
+      (123,968 bytes). Content matches the supplied resume: contact header, 6 INVIA bullets, 5
+      LOCATE project bullets, 4 skill groups and education.
 
 ### Measured Lighthouse results
 
-Lighthouse 12 (Node CLI), mobile default preset, categories performance / accessibility /
+Lighthouse 13.9.1 (Node CLI), mobile default preset, categories performance / accessibility /
 best-practices / SEO, run against the local production build at `http://localhost:3100`. Three
 consecutive runs per route; the table shows the **median** of the three runs and the range of the
 performance score. Local timings vary between runs (simulated throttling on a local machine, CPU
@@ -66,27 +71,24 @@ spikes), so treat these as local baselines, not production guarantees.
 
 | Route | Performance (3 runs) | Median perf | Accessibility | Best practices | SEO | FCP | LCP | TBT | CLS | Speed Index |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `/` | 94, 96, 96 | 96 | 100 | 100 | 100 | 0.9 s | 2.8 s | 41 ms | 0 | 0.9 s |
-| `/work/locate` | 92, 93, 86 | 92 | 100 | 100 | 100 | 1.1 s | 3.3 s | 93 ms | 0 | 1.2 s |
-| `/work/motion-lab` | 91, 94, 95 | 94 | 100 | 100 | 100 | 1.1 s | 3.0 s | 68 ms | 0 | 1.1 s |
-| `/lab` | 94, 94, 95 | 94 | 100 | 100 | 100 | 0.9 s | 2.9 s | 68 ms | 0 | 1.5 s |
-| `/about` | 95, 95, 96 | 95 | 100 | 100 | 100 | 0.9 s | 2.9 s | 75 ms | 0 | 0.9 s |
-| `/resume` | 97, 97, 97 | 97 | 100 | 100 | 100 | 0.9 s | 2.5 s | 74 ms | 0 | 0.9 s |
+| `/` | 100, 100, 100 | 100 | 100 | 100 | 100 | 0.9 s | 0.9 s | 40 ms | 0 | 0.9 s |
+| `/work/locate` | 100, 100, 100 | 100 | 100 | 100 | 100 | 0.9 s | 0.9 s | 51 ms | 0 | 0.9 s |
+| `/work/motion-lab` | 100, 99, 100 | 100 | 100 | 100 | 100 | 0.8 s | 0.8 s | 79 ms | 0 | 0.8 s |
+| `/lab` | 100, 100, 100 | 100 | 100 | 100 | 100 | 0.9 s | 0.9 s | 45 ms | 0 | 1.2 s |
+| `/resume` | 100, 99, 100 | 100 | 100 | 100 | 100 | 0.8 s | 0.8 s | 76 ms | 0 | 0.8 s |
 
-Measured after the dark homepage and inner-page redesign, on the final local production build
-(25 December 2026).
+Measured after trimming the case studies, removing the lab screenshots, removing `/about` and
+updating the resume, on the final local production build (25 December 2026).
 
 Notes:
 
 - Accessibility, best practices and SEO measured 100 on every route in every run; CLS was 0 on
   every run.
-- Every route's median is 92 or higher. The routes below 95 are `/work/locate` (92) and
-  `/work/motion-lab` and `/lab` (94 each). Their LCP element is the hero paragraph rendered in
-  Geist Sans, so under Lighthouse's simulated throttling the LCP lands when the web font swaps in
-  (2.9–3.3 s) rather than on a blocking script; median TBT is 68–93 ms.
-- One `/work/locate` run scored 86 with 284 ms TBT against 92–93 and 51–93 ms in the other two.
-  That spread is consistent with local CPU noise rather than a repeatable main-thread regression;
-  re-measure on the production URL and replace these baselines before treating them as stable.
+- Every route's median performance score is 100. `/work/motion-lab` and `/resume` each had one 99
+  run (scores 100, 99, 100); `/`, `/work/locate` and `/lab` scored 100 in all three runs. Median TBT
+  ranged from 40 to 79 ms and median LCP was 0.8–0.9 s.
+- All medians are local baselines. Re-measure on the production URL and replace these numbers
+  before treating them as stable.
 - LOCATE itself has no Lighthouse scores: it has no public deployment yet. Do not quote any until
   it does.
 
@@ -119,8 +121,8 @@ Notes:
 ## 4. Post-deploy verification
 
 - [ ] Every route returns 200 on the production URL:
-      `/`, `/work/locate`, `/work/motion-lab`, `/lab`, `/about`, `/resume`, `/resume.pdf`,
-      `/sitemap.xml`, `/robots.txt`, `/opengraph-image`, `/icon.svg`.
+      `/`, `/work/locate`, `/work/motion-lab`, `/lab`, `/resume`, `/resume.pdf`,
+      `/sitemap.xml`, `/robots.txt`, `/opengraph-image`, `/icon.svg`; `/about` returns 404.
 - [ ] View source on `/` and `/work/locate`: canonical, `og:url`, `og:image` and `twitter:image`
       point at the production origin (not `localhost:3100`).
 - [ ] `/sitemap.xml` and `/robots.txt` contain the production origin.
@@ -134,8 +136,8 @@ Notes:
 - [ ] Run Lighthouse (mobile, all four categories) against the production URL three times per
       route, replace the table in section 1 with those production numbers (or add a production
       table alongside the local baseline), and keep only measured values.
-- [ ] Repeat the smoke checks on the live site: 360 px mobile menu, skip link, LOCATE tabs, video
-      playback, copy buttons, resume download, all eight labs.
+- [ ] Repeat the smoke checks on the live site: 360 px mobile menu, skip link, screenshot tabs,
+      video playback, resume download, all eight labs.
 - [ ] Open the site on a real phone (iOS Safari and Android Chrome if possible) and confirm the
       layout, tap targets and video controls.
 
@@ -157,8 +159,7 @@ Notes:
 - [ ] **Manual screen-reader pass:** NVDA on Windows (Chrome and Firefox) and VoiceOver on macOS/iOS
       through `/`, `/work/locate`, `/lab`, `/resume`. Automated audits (Lighthouse/axe) are at 100,
       but they do not replace a real reader. Check in particular: header menu open/close
-      announcements, the screenshot tabs, the video chapter list, the lab control bar and the
-      code copy live-region message.
+      announcements, the screenshot tabs, the video chapter list and the lab control bar.
 - [ ] **Zoom and text spacing:** view `/` and `/work/locate` at 200% zoom and 320 px width to
       confirm no clipped text.
 - [ ] **Optional Playwright suite:** the verification scripts used during development live outside

@@ -52,12 +52,8 @@ const experience: Experience[] = [
     role: "Front-End Developer Intern",
     org: "INVIA",
     description:
-      "Front-end development as part of a product team: ERP modules for accounting, invoicing and stock, financial dashboards, and an AI-assisted invoice-extraction interface.",
-  },
-  {
-    dates: "2025",
-    role: "Bachelor of Law",
-    org: "Ain Shams University · Cairo",
+      "Built ERP modules for accounting, invoicing, stock management and inventory, plus financial dashboards with interactive charts and reports. Also developed an AI-powered chatbot interface for structured invoice extraction, built reusable UI components, and integrated REST APIs using TanStack Query for data fetching, caching and server-state management.",
+    tech: ["React", "TypeScript", "Tailwind CSS", "TanStack Query", "REST APIs"],
   },
 ];
 
@@ -76,7 +72,7 @@ const projects: Project[] = [
     name: "LOCATE — multi-brand fashion marketplace",
     href: "/work/locate",
     description:
-      "Customer storefront, brand console and admin console sharing one catalogue and one FastAPI + PostgreSQL backend, in English and Arabic with a real RTL switch. The case study opens with the frontend decisions — optimistic cart, race-guarded search — then goes behind the API for auth, inventory and analytics.",
+      "Customer storefront, brand console and admin console sharing one catalogue and one FastAPI + PostgreSQL backend, in English and Arabic with a real RTL switch. The case study is a quick visual tour: screenshots, how it works and the tech stack.",
     image: {
       src: "/screenshots/locate-storefront.webp",
       alt: "LOCATE storefront home page: announcement bar, category navigation, LOCATE wordmark and a New Arrivals hero with a shopper.",
@@ -208,7 +204,7 @@ export default function HomePage() {
                   href="/resume"
                   className="btn btn-teal-outline h-8 px-4 font-mono text-[11px] uppercase tracking-[0.15em]"
                 >
-                  Résumé
+                  Resume
                 </Link>
               </li>
             </ul>
@@ -241,20 +237,13 @@ export default function HomePage() {
                 </p>
                 <p>
                   I care about software that can be inspected. Every technical claim on this site
-                  points to a screenshot, a diagram or a line of code — no skill bars and no numbers
-                  I cannot show.
+                  points to a screenshot or a working demo — no skill bars and no numbers I cannot
+                  show.
                 </p>
                 <p>
                   Currently, I&rsquo;m building LOCATE independently and I&rsquo;m open to frontend
                   and full-stack roles — remote or in Cairo.
                 </p>
-              </div>
-
-              <div className="mt-6">
-                <Link href="/about" className={`group inline-flex items-center gap-1.5 text-[15px] ${inlineLinkClass}`}>
-                  More about me
-                  <ArrowRight className={arrowClass} aria-hidden="true" />
-                </Link>
               </div>
 
               <ul aria-label="Toolkit" className="mt-8 flex flex-wrap gap-2">
@@ -328,7 +317,7 @@ export default function HomePage() {
                   href="/resume"
                   className={`group inline-flex items-center gap-1 text-[15px] ${inlineLinkClass}`}
                 >
-                  View full résumé
+                  View full resume
                   <ArrowRight className={arrowClass} aria-hidden="true" />
                 </Link>
               </div>
@@ -434,7 +423,7 @@ export default function HomePage() {
                   Say hello
                 </a>
                 <Link href="/resume" className="btn btn-teal-outline">
-                  View résumé
+                  View resume
                   <ArrowRight className="h-4 w-4" data-arrow aria-hidden="true" />
                 </Link>
               </div>

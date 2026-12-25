@@ -31,7 +31,7 @@ My flagship project is LOCATE, a multi-brand fashion marketplace I am designing 
 
 I also built the Motion & Interaction Lab, eight keyboard-operable interaction demos with one shared control bar (duration, distance, easing, reduced motion, light/dark) that run live on my portfolio. It exists so the interaction decisions inside LOCATE can be tried and inspected rather than described.
 
-I care about software that can be inspected. Every technical claim on my portfolio is meant to lead to a screenshot, a diagram or a line of code — and if I cannot show it, I do not claim it.
+I care about software that can be inspected. Every technical claim on my portfolio is meant to lead to a screenshot or a working demo — and if I cannot show it, I do not claim it.
 
 Currently open to frontend and full-stack roles and contract work, remote or in Cairo.
 Portfolio: YOUR-PORTFOLIO-URL
@@ -43,8 +43,8 @@ GitHub: github.com/moalfy7
 
 Add these once the portfolio is live, in this order:
 
-1. **Portfolio** — `YOUR-PORTFOLIO-URL` — "Case studies, the live Motion & Interaction Lab, about and resume."
-2. **LOCATE case study** — `YOUR-PORTFOLIO-URL/work/locate` — "How I built a multi-brand fashion marketplace frontend-first: optimistic cart, race-safe search, guarded checkout, PostgreSQL analytics. Real screenshots and an 85-second walkthrough."
+1. **Portfolio** — `YOUR-PORTFOLIO-URL` — "Brief case studies, the live Motion & Interaction Lab and resume."
+2. **LOCATE case study** — `YOUR-PORTFOLIO-URL/work/locate` — "A quick visual tour of a multi-brand fashion marketplace: storefront, brand console and admin console screenshots, an 85-second walkthrough, how it works and the tech stack."
 3. **Motion & Interaction Lab** — `YOUR-PORTFOLIO-URL/lab` — "Eight interaction patterns you can try in the browser, including optimistic rollback, a stale-response guard, a focus-trapped drawer, shared-layout tabs and pausable toasts."
 4. **Resume (PDF)** — `YOUR-PORTFOLIO-URL/resume.pdf`
 
@@ -84,12 +84,20 @@ The product runs locally with seeded demo data and is not publicly deployed yet;
 ### Front-End Developer Intern — INVIA
 
 - **Dates:** June 2025 – February 2026
-- **Description:** Keep the real scope only. The portfolio deliberately says "Front-end development
-  as part of a product team" and does not list tools, features or metrics. If you want a longer
-  entry, add only work you can describe specifically and defend in an interview, then mirror the
-  same wording on the portfolio's About timeline and resume.
-- **Skills to attach:** Front-end development, HTML, CSS, JavaScript (only the ones you actually
-  used there)
+- **Location:** Cairo, Egypt
+- **Description:**
+
+```text
+- Developed ERP modules for accounting, invoicing, stock management, and inventory operations.
+- Developed financial dashboards featuring interactive charts, financial reports, and data visualizations to help users monitor business performance.
+- Developed an AI-powered chatbot interface and integrated it with existing backend services to enable structured invoice data extraction.
+- Built reusable UI components using React, TypeScript, and Tailwind CSS to maintain consistency and improve development efficiency.
+- Integrated frontend features with REST APIs using TanStack Query for data fetching, caching, and server-state management.
+- Collaborated with backend developers to integrate application features, troubleshoot issues, and deliver business functionality.
+```
+
+  Mirror this wording on the portfolio's Experience section and resume before posting.
+- **Skills to attach:** React, TypeScript, Tailwind CSS, TanStack Query, REST APIs
 
 ### Do not add
 
@@ -135,13 +143,13 @@ Three truthful drafts. Post only what is live at the time of posting; attach a r
 ```text
 My portfolio is live: [YOUR-PORTFOLIO-URL]
 
-Two projects, written up as engineering decisions instead of feature lists.
+Two projects, written up as quick overviews instead of long essays.
 
-LOCATE is a multi-brand fashion marketplace built frontend-first: a Next.js 16 app with customer, brand and admin portals over a FastAPI + PostgreSQL API. The write-up covers the parts that were hard — optimistic cart quantities that roll back to the last server-accepted value, debounced search that ignores stale replies, Clerk sessions enforced on both sides, and a concurrency-guarded checkout that cannot oversell. It includes real screenshots and an 85-second walkthrough captured from the local build.
+LOCATE is a multi-brand fashion marketplace: a Next.js 16 app with customer, brand and admin portals over a FastAPI + PostgreSQL API. The case study shows real screenshots, an 85-second walkthrough captured from the local build, how the pieces fit together and the tech stack.
 
 Motion & Interaction Lab is the second project and you can try it on the site: eight keyboard-operable labs driven by one control bar, so you can change duration, distance, easing and reduced motion and watch every demo follow.
 
-Every technical claim on the site links to a screenshot, a diagram or a line of code. LOCATE runs locally and is not publicly deployed yet, so there is no demo link to go stale — source is available on request.
+Every claim on the site is backed by a screenshot or the live lab. LOCATE runs locally and is not publicly deployed yet, so there is no demo link to go stale — source is available on request.
 
 Built with Next.js 16, TypeScript, Tailwind CSS v4 and Framer Motion. If you want to run LOCATE yourself, reply or email me and I'll send the demo runbook and seed script.
 
@@ -165,7 +173,7 @@ Eight labs, one shared control bar (duration, distance, easing, reduced motion, 
 
 Latency in the first two labs is simulated with timers on purpose, so the failure case happens every time instead of when the network feels like it.
 
-React 19, TypeScript, Framer Motion, Tailwind CSS v4. Build notes, code excerpts and the accessibility contract: [YOUR-PORTFOLIO-URL/work/motion-lab]
+React 19, TypeScript, Framer Motion, Tailwind CSS v4. How it works, accessibility notes and the tech stack: [YOUR-PORTFOLIO-URL/work/motion-lab]
 
 #React #TypeScript #Frontend #Accessibility
 ```
@@ -173,17 +181,17 @@ React 19, TypeScript, Framer Motion, Tailwind CSS v4. Build notes, code excerpts
 ### Draft C — the LOCATE write-up (use before or after launch; no live-demo claim)
 
 ```text
-I wrote up how LOCATE works: [YOUR-PORTFOLIO-URL/work/locate]
+I wrote up a quick visual tour of LOCATE: [YOUR-PORTFOLIO-URL/work/locate]
 
-It is a multi-vendor fashion marketplace I am building independently — three portals (customer, brand, admin) in one Next.js app, with a FastAPI + PostgreSQL backend.
+It is a multi-brand fashion marketplace I am building independently — three portals (customer, brand, admin) in one Next.js app, with a FastAPI + PostgreSQL backend.
 
-The case study goes decision by decision, each with its tradeoff and where to look in the code:
+The case study stays surface-level: screenshots of the storefront, Arabic RTL, brand console and admin console, an 85-second walkthrough, and a short overview:
 
-- Optimistic cart updates keep a snapshot and roll back on rejection, so the UI never shows a quantity the server did not accept.
-- Catalog search debounces, caches, de-duplicates in-flight requests and drops stale replies.
-- Checkout locks variant rows in a defined order so two shoppers cannot oversell the same stock.
-- Brand analytics use one aggregate per period, date_trunc bucketing and window functions instead of a query per chart point.
-- The English/Arabic switch is a real RTL layout, not a mirrored screenshot.
+- Three portals share one catalogue: customer storefront, brand console and admin console.
+- FastAPI + PostgreSQL handle product listings, search, carts, checkout, orders and inventory.
+- Clerk authentication with role-based permissions for customers, brands and admins, plus brand onboarding and product moderation.
+- Checkout validates stock and cancellations restore it; brand dashboards add sales tracking and Excel/CSV import.
+- The storefront is bilingual English/Arabic with a real RTL layout.
 
 It runs locally with seeded data and is not publicly deployed yet, so the post links to real screenshots and an 85-second walkthrough rather than a demo button. Source access on request.
 
@@ -196,7 +204,7 @@ LinkedIn caps connection notes at 300 characters. Keep them specific and free of
 
 - **Recruiter / hiring manager:** `Hi [Name] — I'm a full-stack engineer focused on frontend in Cairo (Next.js, React, TypeScript, FastAPI, PostgreSQL). I'm open to frontend and full-stack roles. Portfolio: YOUR-PORTFOLIO-URL. Would be glad to connect.`
 - **Engineer whose work you reference:** `Hi [Name] — I came across your work on [specific thing] while writing up [specific decision] for my LOCATE case study. I'd like to follow your posts.`
-- **Follow-up after they accept:** `Thanks for connecting, [Name]. If it's useful, the best single link is [YOUR-PORTFOLIO-URL/work/locate] — happy to hear where you'd have made a different tradeoff.`
+- **Follow-up after they accept:** `Thanks for connecting, [Name]. If it's useful, the best single link is [YOUR-PORTFOLIO-URL/work/locate] — happy to hear how you'd approach it.`
 
 Do not send "I'd love to pick your brain" or "I'm passionate about technology" notes. Do not claim
 to have read something you have not.
@@ -206,7 +214,7 @@ to have read something you have not.
 - [ ] Headline, About, Experience, Education and Skills updated from this file.
 - [ ] All `YOUR-PORTFOLIO-URL` placeholders replaced (search the profile for `YOUR-`).
 - [ ] Featured items added in the order above; no dead links.
-- [ ] Experience dates match the resume (`Sep 2026 – Present`, `Jun 2025 – Feb 2026`, Law `2025`).
+- [ ] Experience dates match the resume (`June 2025 – Feb. 2026` for INVIA; LOCATE and Law in their own entries).
 - [ ] Custom profile URL claimed (currently `/in/mohanad-alfy-949157325/`).
 - [ ] Resume PDF upload attached under "Resources" if used.
 - [ ] After LOCATE is deployed: revisit section 4 and the drafts, replace "runs locally / not

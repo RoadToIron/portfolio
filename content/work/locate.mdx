@@ -1,51 +1,15 @@
-<h2 id="status">Status, stated plainly</h2>
-
 <Callout tone="status" title="The product runs locally; it is not publicly deployed yet.">
-
-  LOCATE exists as two working repositories — a Next.js frontend and a FastAPI backend — running
-  against a real PostgreSQL database. The screenshots and the walkthrough on this page were
-  captured from that build, not designed as mockups. I have not deployed it publicly, so there is
-  no live demo button here to go stale. Source access is available on request by
+  LOCATE runs as two working repositories — a Next.js frontend and a FastAPI backend — against a
+  real PostgreSQL database. The screenshots and walkthrough below were captured from that build.
+  Source access is available on request by
   [email](mailto:mohanadelalfy@gmail.com?subject=LOCATE%20source%20access).
-
 </Callout>
-
-What follows is a walkthrough of the product, then the decisions that make it work — written the
-way I would explain them to the next engineer joining the project: what the problem was, what I
-chose, what that choice costs, and where to look in the code.
-
-<h2 id="context">Context and constraints</h2>
-
-LOCATE is an independent project (September 2026 – present) built on a simple observation: people
-shopping for fashion in Egypt often buy across several local labels, while small labels rarely
-have the engineering time to run a storefront, inventory and fulfilment dashboard of their own.
-LOCATE gives each brand a console and gives shoppers one storefront across all of them.
-
-Four constraints shaped every decision below:
-
-- **Three audiences, one catalog.** Customers browse across brands; a brand owns only its own
-  products, variants and order lines; admins approve brands and categories. Every query and
-  mutation is scoped by role, not just hidden in the UI.
-- **Bilingual from the first pixel.** English and Arabic, with the document switching to RTL, a
-  typed message dictionary and the Cairo typeface for Arabic text.
-- **Deliberate scope limits.** Cash on delivery rather than a payment gateway, product images
-  stored as URLs, and category requests so brands can ask for taxonomy instead of inventing it.
-- **One developer.** Every choice is also a choice about what one person could build, verify and
-  explain without hand-waving.
-
-| Layer | What it is | Where to verify |
-| --- | --- | --- |
-| Frontend | Next.js 16.2.12 App Router, React 19.2.4, TypeScript strict, Tailwind CSS v4, Clerk 7.6.4, Recharts 3.10.1, Framer Motion 13.1.1 | `front-end/package.json`, `tsconfig.json` |
-| Backend | FastAPI 0.115.6, SQLAlchemy 2.0.36, Pydantic 2.10.3, python-jose, psycopg2 | `back-end/src/app` |
-| API surface | 7 routers, 63 route handlers, one `deps.py` for role dependencies | `api/*.py` |
-| Data | PostgreSQL, 15 tables | `models.py` |
-| Surfaces | Customer storefront (EN / AR + RTL), brand console, admin console | Product tour below |
 
 <h2 id="tour">Product tour</h2>
 
-Before the engineering, here is the product. The video was recorded in one browser pass against
-the locally seeded database — four approved brands, 24 products, 179 variants, 20 orders — and
-edited only to trim dead time between scenes. Captions are burned into the recording.
+A quick look at the storefront, checkout, brand console, admin console and Arabic RTL experience.
+The 85-second walkthrough was recorded from the local build; the screenshots below cover the same
+flows.
 
 <WalkthroughVideo
   src="/demo/locate-walkthrough.mp4"
@@ -60,10 +24,10 @@ edited only to trim dead time between scenes. Captions are burned into the recor
     { at: 61.2, label: "Admin console" },
     { at: 73.8, label: "Arabic RTL storefront" }
   ]}
-  caption="Recorded 22 December 2026 from the local build. Chapter buttons under the player jump to each scene."
+  caption="Recorded from the local build. Chapter buttons jump to each scene."
 />
 
-### Shopping, in English
+### Storefront and checkout
 
 <ScreenshotTabs
   tabs={[
@@ -74,7 +38,7 @@ edited only to trim dead time between scenes. Captions are burned into the recor
       width: 1440,
       height: 900,
       url: "locate — home",
-      caption: "Storefront home: announcement bar, department navigation, campaign hero and curated rails over the seeded catalog."
+      caption: "Storefront home: announcement bar, department navigation, campaign hero and curated product rails."
     },
     {
       label: "Catalog",
@@ -83,16 +47,16 @@ edited only to trim dead time between scenes. Captions are burned into the recor
       width: 1440,
       height: 900,
       url: "locate — clothing",
-      caption: "Clothing category: 16 products with facet filters (category, brand, size, on sale), sort control and search inside the catalog."
+      caption: "Clothing category with facet filters for category, brand, size and sale, plus sorting and catalog search."
     },
     {
       label: "Product",
       src: "/screenshots/locate-product.webp",
-      alt: "LOCATE product page for the Burgundy Wrap Coat by Sahara Threads, priced at 3,650 EGP, with black and burgundy colour swatches and XS to L size buttons.",
+      alt: "LOCATE product page for the Burgundy Wrap Coat by Sahara Threads, priced at 3,650 EGP, with black and burgundy colour swatches and XS to L sizes.",
       width: 1440,
       height: 900,
       url: "locate — product",
-      caption: "Product detail: colourway swatches, size selector, price in EGP and the add-to-cart path that feeds the optimistic cart."
+      caption: "Product detail: colour swatches, size selector, EGP pricing and add-to-cart."
     },
     {
       label: "Cart",
@@ -101,7 +65,7 @@ edited only to trim dead time between scenes. Captions are burned into the recor
       width: 1440,
       height: 900,
       url: "locate — cart",
-      caption: "Cart drawer: three lines with live unit prices, quantity steppers, derived subtotal and cash-on-delivery checkout."
+      caption: "Cart drawer: quantity steppers, derived subtotal and cash-on-delivery checkout."
     },
     {
       label: "Checkout",
@@ -110,7 +74,7 @@ edited only to trim dead time between scenes. Captions are burned into the recor
       width: 1440,
       height: 900,
       url: "locate — checkout",
-      caption: "Checkout: saved addresses, contact and shipping fields, order summary and a single cash-on-delivery placement."
+      caption: "Checkout: saved addresses, contact and shipping fields, order summary and order placement."
     },
     {
       label: "Orders",
@@ -119,21 +83,12 @@ edited only to trim dead time between scenes. Captions are burned into the recor
       width: 1440,
       height: 900,
       url: "locate — orders",
-      caption: "Customer orders (LOC-17, LOC-16, LOC-15): each brand line carries its own status badge and a cancel action while still cancellable."
-    },
-    {
-      label: "Wishlist",
-      src: "/screenshots/locate-wishlist.webp",
-      alt: "LOCATE wishlist drawer open over the product page with six saved products and their prices in EGP.",
-      width: 1440,
-      height: 900,
-      url: "locate — wishlist",
-      caption: "Wishlist drawer: saved products and variants with prices, reachable from the header on every storefront page."
+      caption: "Customer orders with per-brand line items, status badges and cancellation while eligible."
     }
   ]}
 />
 
-### Arabic, right to left
+### Arabic and mobile
 
 <ScreenshotTabs
   tabs={[
@@ -144,7 +99,7 @@ edited only to trim dead time between scenes. Captions are burned into the recor
       width: 1440,
       height: 900,
       url: "locate — الصفحة الرئيسية",
-      caption: "Arabic home page: translated navigation and campaign copy with the whole layout mirrored for RTL."
+      caption: "Arabic home page with translated copy and the full layout mirrored for RTL."
     },
     {
       label: "Product (AR)",
@@ -153,16 +108,7 @@ edited only to trim dead time between scenes. Captions are burned into the recor
       width: 1440,
       height: 900,
       url: "locate — المنتج",
-      caption: "Arabic product page: the same product record as the English page, with translated title, description and controls in RTL order."
-    },
-    {
-      label: "Mobile product",
-      src: "/screenshots/locate-mobile-product.webp",
-      alt: "LOCATE product page on a mobile viewport with the product image, title, price, colour and size selectors and a bottom add-to-cart bar.",
-      width: 780,
-      height: 1688,
-      url: "locate — mobile product",
-      caption: "Mobile product viewport (390 px at 2x): gallery, options and the add-to-cart bar anchored to the bottom of the screen."
+      caption: "Arabic product page: the same product record as English, with translated details in RTL order."
     },
     {
       label: "Mobile catalog",
@@ -171,7 +117,16 @@ edited only to trim dead time between scenes. Captions are burned into the recor
       width: 780,
       height: 1688,
       url: "locate — mobile catalog",
-      caption: "Mobile category listing: the same facet controls and product cards reflowed for a narrow screen."
+      caption: "Mobile category listing with the same filters and product cards reflowed for a narrow screen."
+    },
+    {
+      label: "Mobile product",
+      src: "/screenshots/locate-mobile-product.webp",
+      alt: "LOCATE product page on a mobile viewport with the product image, title, price, colour and size selectors and a bottom add-to-cart bar.",
+      width: 780,
+      height: 1688,
+      url: "locate — mobile product",
+      caption: "Mobile product page with gallery, options and an add-to-cart bar anchored to the bottom."
     }
   ]}
 />
@@ -187,16 +142,16 @@ edited only to trim dead time between scenes. Captions are burned into the recor
       width: 1440,
       height: 900,
       url: "locate — brand overview",
-      caption: "Brand overview for Atlas Studio: six listed products, 444 units in stock, 736,880 EGP inventory value and per-product status."
+      caption: "Brand overview: listed products, stock, inventory value and per-product status."
     },
     {
       label: "Brand analytics",
       src: "/screenshots/locate-brand-analytics.webp",
-      alt: "LOCATE brand analytics page showing 13,400 EGP revenue, 4 orders, 8 units sold, 3,350 EGP average order value, revenue and orders charts over 30 days and a best sellers list.",
+      alt: "LOCATE brand analytics page showing revenue, orders, units sold, average order value, revenue and orders charts over 30 days and a best sellers list.",
       width: 1440,
       height: 1075,
       url: "locate — brand analytics",
-      caption: "Brand analytics over 30 days: 13,400 EGP revenue, 4 orders, 8 units, 3,350 EGP average order value, daily charts and best sellers."
+      caption: "Brand analytics: revenue, orders, units sold and average order value over 30 days, with charts and best sellers."
     },
     {
       label: "Brand products",
@@ -205,7 +160,7 @@ edited only to trim dead time between scenes. Captions are burned into the recor
       width: 1440,
       height: 900,
       url: "locate — brand products",
-      caption: "Product management: category filters, product cards with status and stock, plus import and new-product actions."
+      caption: "Product management with category filters, status and stock badges, and import/new-product actions."
     },
     {
       label: "Brand orders",
@@ -214,7 +169,7 @@ edited only to trim dead time between scenes. Captions are burned into the recor
       width: 1440,
       height: 640,
       url: "locate — brand orders",
-      caption: "Brand order lines (LOC-14, LOC-13, LOC-7): a brand sees only its own items and moves them through an allowed transition."
+      caption: "Brand order lines: each brand sees only its own items and moves them through allowed status changes."
     },
     {
       label: "Admin overview",
@@ -223,488 +178,32 @@ edited only to trim dead time between scenes. Captions are burned into the recor
       width: 1440,
       height: 262,
       url: "locate — admin overview",
-      caption: "Admin overview KPI strip: 4 users, 13 brand records, 24 products and 1 pending brand awaiting moderation."
+      caption: "Admin overview: users, brands, products and pending brand moderation at a glance."
     }
   ]}
 />
 
-<h2 id="frontend">Frontend architecture</h2>
+<h2 id="how-it-works">How it works</h2>
 
-The frontend is a single Next.js 16 App Router application. The root layout is a server component
-that loads three typefaces (Archivo, IBM Plex Mono and Cairo for Arabic), wraps the app in
-`ClerkProvider`, and mounts four client providers in a fixed order: locale, shopper mode, cart,
-wishlist. Interactive surfaces are client components that call typed fetch modules under
-`lib/api`, where one `request()` helper unwraps errors into a typed `ApiError`. Every call goes
-to same-origin `/api/*`, which `next.config.ts` rewrites to FastAPI — so the browser never needs
-CORS and the token is attached in exactly one place.
+LOCATE gives every brand its own console and gives shoppers one storefront across all of them.
+The main pieces:
 
-Five frontend decisions carry most of the weight. Each card uses the same format as the rest of
-this case study: **Problem → Decision → Tradeoff → Evidence**.
+- **Three portals, one catalogue.** Customers browse and buy across brands; brands manage only
+  their own products, orders and sales; admins moderate brands, products and categories.
+- **Auth and roles.** Clerk handles authentication, with customer, brand and admin permissions
+  enforced across the app. Brand onboarding and product moderation sit in the admin console.
+- **Commerce flow.** A FastAPI + PostgreSQL API powers product listings, search, carts, checkout,
+  orders and inventory. Checkout validates stock before placing an order, and cancellations restore
+  it.
+- **Brand tools.** Brand dashboards cover product management and sales tracking, with Excel and
+  CSV import to simplify product setup.
+- **Bilingual storefront.** English and Arabic share the same catalogue, with the layout switching
+  to RTL for Arabic.
+- **Order lifecycle.** Orders carry per-brand lines, with status updates for brands and
+  cancellation rules for customers.
 
-<EngineeringCard
-  id="cart"
-  index="F-01"
-  title="Optimistic cart quantities with a rollback snapshot"
-  tags={["React Context", "TypeScript", "CartProvider.tsx"]}
-  problem="Quantity steppers are the most-clicked control in the cart drawer. Waiting for a round-trip on every click makes the drawer feel broken on a slow connection, and a rejected write — stock changed, session expired — must never leave a quantity on screen that the server did not accept."
-  decision="setQty applies the new quantity to local entries first and keeps the previous array as a snapshot. If the API call fails, state is restored to that snapshot. Inputs are clamped before any request is sent: a quantity below 1, above the line's stock, or unchanged is ignored. Subtotal and item count are always derived from the live line prices in state."
-  tradeoff="There is no per-line mutation queue or request cancellation. Two fast clicks on the same line can resolve out of order, and whichever response arrives last wins. For a single-user cart that is an acceptable trade, and the next interaction corrects it; a shared or multi-tab cart would need sequencing or a server refetch. Add-to-cart is deliberately not optimistic: it waits for the server's entry — with the new line id and live unit price — before opening the drawer."
-  evidence={<>Applies to <code>CartProvider.tsx</code> — <code>setQty</code> is a dozen lines, and <code>upsert</code> reconciles the server-returned line after every mutation. Cart drawer in the product tour above shows the derived subtotal.</>}
->
+<h2 id="stack">Technologies</h2>
 
-```tsx
-const setQty = (item: CartEntry, quantity: number) => {
-  if (quantity < 1 || quantity > item.stock || quantity === item.quantity)
-    return;
-  const snapshot = entries;
-  setEntries((prev) =>
-    prev.map((e) => (e.id === item.id ? { ...e, quantity } : e))
-  );
-  getAuthToken(getToken)
-    .then(async (token) => {
-      if (!token) throw new Error("Not signed in");
-      const updated = await api.cartSetQty(token, item.id, quantity);
-      upsert(updated);
-    })
-    .catch(() => setEntries(snapshot));
-};
-```
-
-</EngineeringCard>
-
-<EngineeringCard
-  id="search"
-  index="F-02"
-  title="Debounced catalog queries with a stale-response guard"
-  tags={["React hooks", "useProductList.ts", "Catalog"]}
-  problem="Every filter change — category, brand, colour, size, sale, sort, search text — produces a new query object. On a fast connection a slower response for an older query can land after the newest one and overwrite the grid. Load-more adds a second source of responses, and the grid expands products into colourway cards, so naive offsets drift."
-  decision="The hook waits 300 ms before fetching the first page, stamps each request with an incremented sequence number, and drops any response whose stamp is no longer current — in the success path, the error path and the loading flag. Pagination offsets are tracked in raw products (loadedRef), and expandColorways runs only on the way into state. loadMore shares the same guard, and refresh() refetches everything loaded so far while keeping the previous list if it fails."
-  tradeoff="Every query change costs 300 ms before the first request, and stale requests are not aborted — they still reach the API and are simply ignored on arrival. That is cheap against this backend and keeps the hook free of AbortController plumbing, but it is wasted bandwidth on large payloads. Each hook instance guards only itself, so two product lists on one page keep independent sequences."
-  evidence={<>All three entry points in <code>useProductList.ts</code> — first page, <code>loadMore</code> and <code>refresh</code> — check <code>seq.current === id</code> before calling <code>setProducts</code>.</>}
->
-
-```tsx
-useEffect(() => {
-  const id = ++seq.current;
-  const t = setTimeout(async () => {
-    try {
-      setError(null);
-      setLoading(true);
-      setLoaded(0);
-      setHasMore(true);
-      const res = await loadRef.current({ ...query, offset: 0, limit: 50 });
-      if (seq.current !== id) return;
-      loadedRef.current = res.items.length;
-      setProducts(expand ? expandColorways(res.items) : res.items);
-      setLoaded(loadedRef.current);
-      setHasMore(loadedRef.current < res.total);
-      setTotal(res.total);
-      setTotalAll(res.total_all ?? res.total);
-    } catch (e) {
-      if (seq.current !== id) return;
-      setError(e instanceof Error ? e.message : "Failed to load products");
-    } finally {
-      if (seq.current === id) setLoading(false);
-    }
-  }, 300);
-  return () => clearTimeout(t);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-}, queryDeps);
-```
-
-</EngineeringCard>
-
-<EngineeringCard
-  id="shopper-mode"
-  index="F-03"
-  title="Shopper mode: cached lists, deduped requests, one categories fetch"
-  tags={["React Context", "ShopperModeProvider.tsx", "Caching"]}
-  problem="The storefront lets shoppers scope the catalog to All, Men, Women or Kids. Every section — hero rails, new arrivals, brand spotlights — read the mode separately. Switching it refetched each rail, flashed skeletons, and when two sections asked for the same query at the same moment both fired the request. Categories were re-fetched per section too."
-  decision="A ShopperModeProvider owns the mode and an in-memory cache keyed by mode + query key with a 60-second TTL. Concurrent loads for the same key share a single inflight promise; successful results are cached, failures return null and are not cached, and the inflight entry is always cleared. Categories are fetched once at provider level. The mode is initialised from ?cat=, then localStorage, then a cookie, and persisted to both."
-  tradeoff="The cache is per tab and in memory, so a reload starts cold. A 60-second TTL can show data that is up to a minute old after a catalog change, and callers receive null on failure so they must decide what to render. Hydrating the persisted mode after mount avoids a server/client mismatch but means the first paint is always the default mode."
-  evidence={<>ShopperModeProvider.tsx — <code>cachedProducts</code>, <code>TTL = 60_000</code>, and the <code>productCache</code> / <code>inflight</code> maps. The category request lives in its own mount effect.</>}
->
-
-```tsx
-const TTL = 60_000;
-// inside ShopperModeProvider:
-const productCache = useRef(new Map<string, CacheEntry<unknown>>());
-const inflight = useRef(new Map<string, Promise<unknown>>());
-
-const cachedProducts = useCallback(
-  async <T,>(key: string, m: ShopperMode, loader: () => Promise<T>): Promise<T | null> => {
-    const cacheKey = `${m}:${key}`;
-    const hit = productCache.current.get(cacheKey) as CacheEntry<T> | undefined;
-    if (hit && Date.now() - hit.ts < TTL) return hit.data;
-    const ongoing = inflight.current.get(cacheKey) as Promise<T> | undefined;
-    if (ongoing) {
-      try {
-        return await ongoing;
-      } catch {
-        return null;
-      }
-    }
-    const p = loader();
-    inflight.current.set(cacheKey, p);
-    try {
-      const data = await p;
-      productCache.current.set(cacheKey, { data, ts: Date.now() });
-      return data;
-    } catch {
-      return null;
-    } finally {
-      inflight.current.delete(cacheKey);
-    }
-  },
-  []
-);
-```
-
-</EngineeringCard>
-
-<EngineeringCard
-  id="auth-client"
-  index="F-04"
-  title="A profile lookup that survives Clerk's cold start"
-  tags={["Clerk", "lib/profile.ts", "Client session"]}
-  problem="The header, cart, wishlist and both console layouts need the signed-in profile from /me. Right after sign-in, Clerk's getToken() can resolve null, and a token minted a moment earlier can be rejected once. Treating the first failure as 'not a brand or admin' demoted real accounts until a manual refresh — and four consumers calling /me on mount produced a burst of identical requests."
-  decision="getAuthToken retries up to 5 times at 350 ms. getProfileCached retries the profile lookup up to 3 times at 400 ms, lets concurrent callers share one inflight promise, and caches only successful lookups for 60 seconds per token. A failure returns null without writing to the cache, so the next caller retries instead of inheriting a transient error."
-  tradeoff="Retries add latency in the worst transient case — up to roughly 1.75 s of token waiting and 0.8 s of profile retries before the client gives up — and a hard 401 is retried before it is believed. The alternative is what the code did before: a flickering, wrongly demoted session. Retries only run for callers that already believe there is a session."
-  evidence={<>lib/profile.ts — <code>TOKEN_ATTEMPTS = 5</code>, <code>PROFILE_ATTEMPTS = 3</code>, <code>SUCCESS_TTL_MS = 60_000</code>. CartProvider, WishlistProvider, the admin layout and the dashboard layout all call this one function.</>}
->
-
-```ts
-const TOKEN_ATTEMPTS = 5;
-const TOKEN_RETRY_MS = 350;
-const PROFILE_ATTEMPTS = 3;
-const PROFILE_RETRY_MS = 400;
-const SUCCESS_TTL_MS = 60_000;
-
-let cache: { token: string; profile: Profile; at: number } | null = null;
-let inflight: Promise<Profile | null> | null = null;
-
-export async function getProfileCached(getToken: GetToken): Promise<Profile | null> {
-  if (inflight) return inflight;
-
-  inflight = (async () => {
-    for (let attempt = 0; attempt < PROFILE_ATTEMPTS; attempt++) {
-      const token = await getAuthToken(getToken);
-      if (!token) break;
-      if (cache && cache.token === token && Date.now() - cache.at < SUCCESS_TTL_MS) {
-        return cache.profile;
-      }
-      try {
-        const profile = await api.me(token);
-        cache = { token, profile, at: Date.now() };
-        return profile;
-      } catch {
-        if (attempt < PROFILE_ATTEMPTS - 1) await sleep(PROFILE_RETRY_MS);
-      }
-    }
-    return null;
-  })().finally(() => {
-    inflight = null;
-  });
-
-  return inflight;
-}
-```
-
-</EngineeringCard>
-
-<EngineeringCard
-  id="portals"
-  index="F-05"
-  title="Three consoles in one app — and where the gate actually lives"
-  tags={["Next.js App Router", "Route guards", "EN / AR"]}
-  problem="Customers, brands and admins share one app and one Clerk instance. A brand must never place an order, a customer must not sit inside another brand's console, and admins need moderation screens. At the same time the UI should not flash a console at the wrong account."
-  decision="One App Router codebase with clear route areas: storefront pages at the root, the brand console under /dashboard, the admin console under /admin. Both console layouts resolve getProfileCached(getToken) and redirect profiles that do not match. Localisation is a typed dictionary (en / ar) held in a LocaleProvider: the locale comes from ?lang= or a cookie, and the provider sets document lang and dir to rtl for Arabic. The real gate is on the API: every brand and admin endpoint depends on get_current_brand or get_current_admin."
-  tradeoff="Console guards run client-side after hydration, so there is a loading state before content appears, and the admin sidebar shell can render from Clerk metadata before the server profile resolves. That shell unlocks no data: every admin request is authorised server-side against the allowlist. Moving the guard to a server component would remove even the flash, but the session token lives in the browser, so that needs a different session pattern (a BFF or cookie-backed token), which I did not take on here."
-  evidence={<>Layouts: <code>app/layout.tsx</code>, <code>app/admin/layout.tsx</code>, <code>app/dashboard/layout.tsx</code>. Server dependencies: <code>deps.py</code> (<code>get_current_brand</code>, <code>get_current_admin</code>). Locale: <code>lib/i18n/index.tsx</code>.</>}
->
-
-| Portal | Routes | Server dependency |
-| --- | --- | --- |
-| Storefront | `/`, `/search/[...slug]`, `/products/[id]`, `/checkout`, `/orders`, `/brands/[slug]` | `get_current_identity` for cart, wishlist and orders |
-| Brand console | `/dashboard`, `/dashboard/products`, `/dashboard/orders`, `/dashboard/analytics` | `get_current_brand` |
-| Admin console | `/admin`, `/admin/brands`, `/admin/products`, `/admin/orders`, `/admin/categories`, `/admin/logs`, `/admin/users` | `get_current_admin` |
-
-</EngineeringCard>
-
-<h2 id="backend">Backend depth</h2>
-
-The API is a FastAPI application organised as seven routers — `public`, `brands`, `admin`,
-`wishlist`, `cart`, `orders`, `analytics` — over SQLAlchemy 2.0 models on PostgreSQL. Four
-decisions matter most: how sessions are trusted, how checkout protects stock, how list endpoints
-stay within a fixed query budget, and how brand analytics are computed. A schema map closes the
-section.
-
-<EngineeringCard
-  id="auth-server"
-  index="B-01"
-  title="Verifying Clerk sessions on the server, and keeping admin server-side"
-  tags={["FastAPI", "python-jose", "auth.py"]}
-  problem="The API never sees a password; it receives a Clerk session JWT. It has to verify that token without calling Clerk on every request, survive short Clerk outages and clock skew between hosts, and decide customer / brand / admin without trusting anything the client can edit."
-  decision="verify_clerk_token reads the key id from the token header and resolves it against a cached JWKS (one-hour TTL, refreshed when an unknown kid appears, stale cache kept if Clerk is unreachable). It decodes with RS256, checks the issuer, disables audience verification, allows 30 seconds of leeway, requires a subject, and — when azp is present — requires it to match one of the configured frontend origins. sync_profile maps the Clerk user to a local row: type is admin only when the email is in the server-side ADMIN_EMAILS allowlist; unsafe_metadata can at most request a brand account. Rejections are logged with reason codes only."
-  tradeoff="Disabling verify_aud is deliberate — Clerk session tokens are issued for the instance, not for an audience, so the azp origin allowlist is the meaningful origin check. The admin allowlist lives in environment configuration, so changing it means a config change and restart, not a UI action. Owning verification also means owning the edge cases a hosted SDK would hide: clock skew, key rotation and stale keys."
-  evidence={<>auth.py — <code>JWKS_CACHE_TTL = 3600</code>, <code>_find_key</code>, <code>verify_clerk_token</code>, <code>sync_profile</code>; deps.py turns the verified payload into <code>get_current_brand</code> and <code>get_current_admin</code>.</>}
->
-
-```py
-# Condensed from auth.py — try/except blocks and rejection logging omitted.
-def verify_clerk_token(token: str) -> dict:
-    header = jwt.get_unverified_header(token)
-    key = _find_key(header.get("kid"))
-    if key is None:
-        raise credentials_exception()
-    payload = jwt.decode(
-        token,
-        key,
-        algorithms=["RS256"],
-        issuer=CLERK_DOMAIN,
-        options={"verify_aud": False, "leeway": 30},
-    )
-    if payload.get("sub") is None:
-        raise credentials_exception()
-    azp = payload.get("azp")
-    if azp is not None:
-        normalized = {o.rstrip("/").lower() for o in CORS_ORIGINS}
-        if azp.rstrip("/").lower() not in normalized:
-            raise credentials_exception()
-    return payload
-```
-
-```py
-# sync_profile — the role decision
-metadata = payload.get("unsafe_metadata") or {}
-# unsafe_metadata is CLIENT-EDITABLE: only ever a *request* for the
-# self-serve brand flow. Admin privilege comes exclusively from the
-# server-side allowlist — never from anything the browser sends.
-role = (
-    metadata.get("role")
-    if metadata.get("role") in ("user", "brand")
-    else "user"
-)
-is_admin = email.strip().lower() in ADMIN_EMAILS
-```
-
-</EngineeringCard>
-
-<EngineeringCard
-  id="checkout"
-  index="B-02"
-  title="Checkout that cannot oversell, and cancellation that returns stock"
-  tags={["FastAPI", "SQLAlchemy", "orders.py"]}
-  problem="Checkout is the one place where a race costs real money. Two customers can try to buy the last unit at the same moment, a cancelled line must give its units back, and a multi-brand order needs a status that tells the truth when one brand has shipped and another has not."
-  decision="Checkout re-reads cart lines with the same visibility rules as GET /cart (active product, approved brand, not deleted, variant not hidden), skips hidden variants, and snapshots unit prices. Each line is then decremented with a conditional UPDATE that only matches when stock is at least the requested quantity. If any line updates zero rows, the whole transaction rolls back and the request fails with 409 naming the product. Order items snapshot title, colour, size, image and price and carry their own status. Order status is derived: every live line runs through the item flow, the order is only as far along as its slowest live line, all-cancelled is cancelled and all-delivered is delivered. Customers may cancel while a line is pending or confirmed; cancelling restores stock for that line. Cash on delivery is the only method, and order numbers are LOC-{id}."
-  tradeoff="There are no stock reservations: a unit sits in a cart unreserved until checkout, which is simpler and avoids expiry jobs but means a popular size can still sell out between cart and payment. Status is derived on read instead of stored denormalised, so each order read aggregates its lines — trivial at this size, and guaranteed consistent with the lines it summarises. Per-line status is more complex than one order-level column, but it is what multi-brand fulfilment actually needs."
-  evidence={<>orders.py — <code>checkout()</code>, <code>ALLOWED_TRANSITIONS</code>, <code>CUSTOMER_CANCELLABLE</code>, <code>_restore_stock()</code>, <code>_order_status()</code>. Seeded orders LOC-1 to LOC-20 and the customer order screen exercise the read side.</>}
->
-
-```py
-# Guarded decrement in checkout(): refuses to oversell under concurrency
-for row, v, p, _unit in prepared:
-    if v is not None:
-        updated = (
-            db.query(ProductVariant)
-            .filter(ProductVariant.id == v.id, ProductVariant.stock >= row.quantity)
-            .update(
-                {ProductVariant.stock: ProductVariant.stock - row.quantity},
-                synchronize_session=False,
-            )
-        )
-        where = f"variant of {p.title}"
-    else:
-        updated = (
-            db.query(Product)
-            .filter(Product.id == p.id, Product.stock >= row.quantity)
-            .update(
-                {Product.stock: Product.stock - row.quantity},
-                synchronize_session=False,
-            )
-        )
-        where = p.title
-    if not updated:
-        db.rollback()
-        raise HTTPException(
-            status_code=409,
-            detail=f"Not enough stock left for {where}",
-        )
-```
-
-```py
-ALLOWED_TRANSITIONS = {
-    "pending": {"confirmed", "cancelled"},
-    "confirmed": {"shipped", "cancelled"},
-    "shipped": {"delivered"},
-    "delivered": set(),
-    "cancelled": set(),
-}
-# customer may cancel until something ships
-CUSTOMER_CANCELLABLE = {"pending", "confirmed"}
-```
-
-</EngineeringCard>
-
-<EngineeringCard
-  id="catalog"
-  index="B-03"
-  title="List endpoints with a fixed query budget — and SKUs that explain themselves"
-  tags={["SQLAlchemy", "PostgreSQL", "schemas.py"]}
-  problem="A product card needs images, visible variants, categories, brand details and a popularity signal derived from wishlist activity. Serialising a page of 50 products naively fires those queries once per product. Separately, brands need SKUs that are unique, readable and stable when products are imported from Excel or CSV."
-  decision="_ProductPrefetch batch-loads images, non-hidden variants, category links and brands for a whole page in a fixed handful of queries. Popularity is one SQL query per distinct brand: wishlist rows are grouped by product and colourway (the colour is read from the variant's JSON attributes), ranked with ROW_NUMBER() partitioned by brand, and the top three kept. SKUs are composed from meaning: three letters of the brand, the relevant category code chain and the product id for products; colour and size codes are appended for variants; collisions get a -2, -3 suffix; the startup lifespan backfills missing SKUs."
-  tradeoff="Prefetching trades a little memory and more involved serialisation code for a flat query count, and it is built for the list path (single-product reads keep their own path). The popularity signal means 'most wishlisted', not 'best selling' — a demand proxy, not a sales metric, and it is presented that way. SKUs are derived from mutable attributes (a renamed category or colour can change future codes), so existing SKUs are never silently rewritten by a rename."
-  evidence={<>schemas.py — <code>_ProductPrefetch</code>, <code>_popular_units()</code>; sku.py — <code>brand_code</code>, <code>category_prefix</code>, <code>variant_sku</code>, <code>backfill_skus</code>. Product grid in the tour was served by this path.</>}
->
-
-```sql
--- _popular_units(): top 3 wishlisted units per brand, mixing
--- whole products (variant_id IS NULL) and single colourways.
-WITH units AS (
-    SELECT w.product_id, p.brand_id,
-           CASE WHEN w.variant_id IS NULL THEN NULL
-                ELSE (
-                    SELECT LOWER(e.value #>> '{}')
-                    FROM json_each(COALESCE(v.attributes, '{}'::json)) e
-                    WHERE LOWER(e.key) IN ('color', 'colour')
-                    LIMIT 1
-                )
-           END AS color_key,
-           w.created_at
-    FROM wishlist w
-    JOIN product p ON p.id = w.product_id
-    LEFT JOIN product_variant v ON v.id = w.variant_id
-    WHERE p.deleted_at IS NULL AND p.status = 'active'
-),
-ranked AS (
-    SELECT product_id, brand_id, color_key,
-           ROW_NUMBER() OVER (
-               PARTITION BY brand_id
-               ORDER BY COUNT(*) DESC, MAX(created_at) DESC
-           ) AS rn
-    FROM units
-    GROUP BY product_id, brand_id, color_key
-)
-SELECT product_id, color_key FROM ranked
-WHERE brand_id = :bid AND rn <= 3
-```
-
-</EngineeringCard>
-
-<EngineeringCard
-  id="analytics"
-  index="B-04"
-  title="Brand analytics: one definition of a sale, SQL buckets, zero-filled series"
-  tags={["FastAPI", "date_trunc", "Recharts"]}
-  problem="The brand dashboard shows revenue, orders, units, average order value and their change against the previous period, plus day, week or month charts and best sellers. Done naively that is one query per chart point, cancelled lines counted as sales, and charts with holes on days without orders."
-  decision="_sales_filter(brand) is the single definition of a sale — brand-scoped order lines with cancelled items excluded — and every analytics endpoint reuses it. The summary runs one aggregate for the current window and one for the window before it. The time series groups by date_trunc(bucket, created_at) in SQL, then zero-fills every bucket between the aligned start and now so charts are continuous. Top products and wishlist analytics follow the same shape. The frontend renders the result with Recharts, with 7, 30 and 90-day ranges, day/week/month buckets and a CSV export."
-  tradeoff="Nothing is pre-aggregated: every request computes from source rows. That keeps numbers exactly consistent and the code small, and at this data size it is fast — but it is the first thing to materialise under heavier traffic. Buckets are aligned to UTC, not Africa/Cairo, so an order placed late in the evening Cairo time can fall into the next UTC day."
-  evidence={<>analytics.py — <code>_period_totals()</code>, <code>analytics_timeseries()</code>, <code>analytics_top_products()</code>. Brand analytics screen above shows the 30-day result: 13,400 EGP revenue, 4 orders, 8 units, 3,350 EGP AOV.</>}
->
-
-```py
-rows = (
-    db.query(
-        func.date_trunc(BUCKETS[bucket], Order.created_at).label("b"),
-        func.coalesce(func.sum(OrderItem.unit_price * OrderItem.quantity), 0),
-        func.count(distinct(OrderItem.order_id)),
-        func.coalesce(func.sum(OrderItem.quantity), 0),
-    )
-    .join(Order, Order.id == OrderItem.order_id)
-    .filter(*_sales_filter(brand))
-    .filter(Order.created_at >= start)
-    .group_by("b")
-    .order_by("b")
-    .all()
-)
-# zero-fill so charts render continuous timelines
-```
-
-</EngineeringCard>
-
-<h3 id="schema">Schema map: 15 tables behind three portals</h3>
-
-The database is deliberately small and explicit. Catalog tables describe what can be sold;
-commerce tables describe intent, purchase and fulfilment; platform tables hold identity and the
-audit trail. Variants are first-class rows so stock, price and SKU live at the level a shopper
-actually buys.
-
-<SchemaMap />
-
-<h2 id="quality">Performance, quality and what I actually checked</h2>
-
-I would rather state exactly what is verified than quote a number I cannot reproduce. For LOCATE,
-that means:
-
-| Check | Status | Evidence |
-| --- | --- | --- |
-| TypeScript strict mode | Enabled in the frontend | `front-end/tsconfig.json` |
-| Request validation and response shapes | Pydantic models on analytics, orders, cart, wishlist and product endpoints | `schemas.py`, `api/*.py` |
-| Auth verification | RS256 signature, issuer, azp allowlist, 30 s leeway, cached JWKS | `auth.py` |
-| Public API throttling | Fixed-window per-IP limit, default 300 requests/min; `/health` exempt | `ratelimit.py`, `config.py` |
-| Secrets | No `.env` file is tracked in either repository; only `.env.example` | `git ls-files` in both repos |
-| Schema migrations | Additive `ALTER TABLE` checks and `create_all` in the startup lifespan | `main.py` |
-| Automated tests | **None yet** — no unit, integration or end-to-end suite | Biggest gap; see tradeoffs |
-| CI / deployment | **Not configured** — both apps run locally | — |
-| Accessibility audit on LOCATE | **Not yet run** — keyboard paths work manually, but there is no recorded screen-reader or WCAG audit | — |
-| Lighthouse on LOCATE | **Not measured** — no public deployment exists to measure; scores for this portfolio site are measured separately | — |
-
-On the frontend, the performance work is structural rather than cosmetic: debounced queries and
-shared in-flight requests cut duplicate API traffic, batch-loaded list responses keep the product
-grid to a small number of requests, and Next.js serves the seeded product images through
-`next/image` with remote patterns limited to the image host and the backend. I have not run a
-formal Web Vitals pass on LOCATE, so I am not going to print Core Web Vitals numbers for it.
-
-<h2 id="tradeoffs">Tradeoffs, limitations and what I would do next</h2>
-
-The engineering cards above each carry their own tradeoff. Zooming out, these are the honest
-limits of the current build:
-
-- **Not deployed, so not yet proven in production.** Local-first development means no CDN, no
-  managed database tier and no real traffic. Deployment also needs a small rotation of the demo
-  data that includes real-looking brand records only — the local database still holds legacy
-  brand rows that I kept out of the screenshots.
-- **No automated tests or CI.** The critical paths — guarded checkout, cancellation and stock
-  restoration, role transitions, auth verification — are exactly the ones that deserve
-  integration tests against a disposable Postgres schema. That is the first thing I would add
-  before calling this production-ready.
-- **Client-side console guards.** The UI gate is convenience; the API is the security boundary.
-  A server-rendered guard would remove the loading flash but needs a different session pattern.
-- **No payment gateway.** Cash on delivery keeps the order state machine honest and small; card
-  payments would add an intent lifecycle, webhooks and idempotency keys.
-- **Single-process rate limiting.** The throttle lives in memory with a lock, which is correct
-  for one process and wrong behind multiple workers; at that point it moves to the proxy or Redis.
-- **Image pipeline.** Product images are URLs, and the CSV/Excel importer maps fields onto the
-  existing schema; a real media pipeline with uploads, resizing and moderation is a project of
-  its own.
-- **Demo accounts are local.** Sign-in requires Clerk keys for the instance these screenshots
-  were captured on. A public demo needs its own instance, demo accounts and seeded data.
-
-If I continued for another month, in order: a test suite around orders and auth, a Vercel +
-managed-Postgres deployment with the demo data rotated, server-side console guards, then
-analytics rollups when the order volume justifies them.
-
-<h2 id="results">Results and links</h2>
-
-What exists today and can be verified from this page:
-
-- **A working three-portal product**: storefront (English and Arabic RTL, desktop and mobile),
-  brand console (overview, products, orders, analytics) and admin console (overview and
-  moderation queues) on one FastAPI backend and one PostgreSQL database.
-- **A recorded walkthrough** (84.8 seconds, six scenes) and **16 real screenshots**, all captured
-  from the locally seeded build in December 2026.
-- **Nine engineering cards** in this case study — five frontend, four backend — each with the
-  code or screen that backs it, and **two reveal mechanisms** demonstrated in the open: the
-  catalogue search and optimistic-update patterns are rebuilt as exercises in the
-  [Motion & Interaction Lab](/lab).
-- **Source access on request** — both repositories are private while deployment is pending. I
-  am happy to grant read access or walk through any file referenced here: [email me](mailto:mohanadelalfy@gmail.com?subject=LOCATE%20source%20access).
-
-<Callout tone="note" title="What “pending deployment” means for you">
-
-  There is no demo login to hand out yet and no public repository link to click. If you are
-  evaluating this work for a role or project, email me and I will send source access plus a live
-  screen-share walkthrough within a couple of days. The [resume](/resume) has the short version,
-  and the [Motion Lab](/lab) is something you can try immediately.
-
-</Callout>
+- **Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Clerk, Recharts
+- **Backend:** FastAPI, SQLAlchemy 2.0, PostgreSQL, Pydantic, REST APIs
+- **Product:** multi-brand marketplace, role-based access, bilingual EN/AR storefront with RTL, brand onboarding and product moderation, Excel/CSV product import, sales analytics

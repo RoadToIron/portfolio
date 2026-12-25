@@ -120,18 +120,17 @@ Do the phases in order. Do not update the portfolio to say “live demo” until
         demo accounts and any reset schedule.
   - [ ] `#tour` intro: if screenshots or video are re-captured after deployment, update the text
         and media files.
-  - [ ] `#quality` and `#results`: add the live links, demo credentials, and only **measured**
+  - [ ] `#how-it-works` / `#stack`: add the live links, demo credentials, and only **measured**
         Lighthouse results for `/` and the deployed storefront.
-- [ ] Update `app/work/locate/page.tsx` hero CTAs and sidebar note (“source on request” → live
-      demo / GitHub links) and footer `aria` / metadata if needed.
-- [ ] Update the homepage (`app/page.tsx`): flagship card CTAs and status, backend deep-dive
-      evidence links to the public repos (if they are public), and the proof strip if anything
-      changed.
+- [ ] Update `app/work/locate/page.tsx` hero CTAs, source-on-request callout (→ live demo / GitHub
+      links) and metadata if needed.
+- [ ] Update the homepage (`app/page.tsx`): flagship card CTAs and status, project links to the
+      public repos (if they are public), and the proof strip if anything changed.
 - [ ] Update the `LOCATE` result section in `docs/linkedin.md` and `docs/github-profile-README.md`,
       and the resume bullets if the deployment adds a URL or changes facts. Regenerate
       `public/resume.pdf` afterwards.
-- [ ] If the public demo requires demo credentials, display them in the case study (`#results`) —
-      never in the page metadata.
+- [ ] If the public demo requires demo credentials, display them in the case study (for example
+      near `#how-it-works`) — never in the page metadata.
 - [ ] Only after this phase is true: remove the “pending deployment” wording from the portfolio
       and the footer “Source on request” notes.
 

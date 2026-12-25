@@ -7,7 +7,6 @@ const footerNav = [
   { href: "/work/locate", label: "LOCATE case study" },
   { href: "/work/motion-lab", label: "Motion Lab case study" },
   { href: "/lab", label: "Interactive lab" },
-  { href: "/about", label: "About" },
   { href: "/resume", label: "Resume" },
 ];
 

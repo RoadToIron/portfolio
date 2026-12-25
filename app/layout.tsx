@@ -92,10 +92,6 @@ const jsonLd = {
         addressLocality: "Cairo",
         addressCountry: "EG",
       },
-      alumniOf: {
-        "@type": "CollegeOrUniversity",
-        name: "Ain Shams University",
-      },
       sameAs: [siteConfig.github, siteConfig.linkedin],
       knowsAbout: [
         "TypeScript",

@@ -67,7 +67,7 @@ export default function LabPage() {
                   <ArrowRight className="h-4 w-4" data-arrow aria-hidden="true" />
                 </a>
                 <Link href="/work/motion-lab" className="btn btn-teal-outline">
-                  Read the build notes
+                  Read the case study
                 </Link>
               </div>
             </div>

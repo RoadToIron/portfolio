@@ -89,7 +89,7 @@ Open `/lab`. No accounts, API keys or environment variables are required.
 | --- | --- |
 | `app/lab/page.tsx` | Server page shell for `/lab`: hero, facts, metadata and the mount point for the client component |
 | `components/lab/motion-lab.tsx` | `"use client"` component with `Settings`, palette, transition helpers, the control bar and all eight labs (~1,360 lines) |
-| `app/work/motion-lab/page.tsx` | Build notes / case study for the lab with decision cards, code excerpts, accessibility contract and verification table |
+| `app/work/motion-lab/page.tsx` | Brief case study for the lab with a short “How it works” list, accessibility notes and technologies |
 | `public/screenshots/lab-overview.webp` | Default dark workspace: header, sticky control bar, labs 01–02, 1440×900 |
 | `public/screenshots/lab-light.webp` | Light lab palette on the dark route chrome, 1440×900 |
 | `public/screenshots/lab-drawer.webp` | Lab 04 with the drawer open (default dark), 1440×900 |
@@ -130,11 +130,11 @@ Open `/lab`. No accounts, API keys or environment variables are required.
 - Hand-rolled focus trap (no native `<dialog>`, background is not `inert`, panel is not portalled).
 - One large client component; fine for eight labs, would be split before growing further.
 - Toasts pause only via the Pause button (no hover/focus pause); at most three are visible.
-- The lab theme is local; the site fixes navy for its content routes and light for `/about` and
-  `/resume`, with no site-wide user toggle.
+- The lab theme is local; the site fixes navy for its content routes and light for `/resume`,
+  with no site-wide user toggle.
 - The manual reduced-motion switch is intentionally not persisted across visits.
 
 ## License
 
-No license has been added yet — see the repository README before reusing the code. The build
-notes live at `/work/motion-lab` in the running site.
+No license has been added yet — see the repository README before reusing the code. The brief case
+study lives at `/work/motion-lab` in the running site.
