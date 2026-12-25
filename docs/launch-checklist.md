@@ -19,7 +19,7 @@ Run against the final production build served at `http://localhost:3100`:
 - [x] `npx eslint` — exit 0.
 - [x] `npm run build` — 11 static pages generated, exit 0.
 - [x] Route/status check — `/`, `/work/locate`, `/work/motion-lab`, `/lab`, `/resume`,
-      `/resume.pdf`, `/sitemap.xml`, `/robots.txt`, `/opengraph-image`, `/icon.svg` all 200 with the
+      `/resume.pdf`, `/sitemap.xml`, `/robots.txt`, `/og.png`, `/icon.svg` all 200 with the
       expected content type; `/about` returns 404 and is absent from the header, footer and sitemap.
 - [x] Internal links and anchors across all five pages resolve (including `#tour`,
       `#how-it-works`, `#stack` on `/work/locate` and `#how-it-works`, `#a11y`, `#stack` on
@@ -122,7 +122,7 @@ Notes:
 
 - [ ] Every route returns 200 on the production URL:
       `/`, `/work/locate`, `/work/motion-lab`, `/lab`, `/resume`, `/resume.pdf`,
-      `/sitemap.xml`, `/robots.txt`, `/opengraph-image`, `/icon.svg`; `/about` returns 404.
+      `/sitemap.xml`, `/robots.txt`, `/og.png`, `/icon.svg`; `/about` returns 404.
 - [ ] View source on `/` and `/work/locate`: canonical, `og:url`, `og:image` and `twitter:image`
       point at the production origin (not `localhost:3100`).
 - [ ] `/sitemap.xml` and `/robots.txt` contain the production origin.

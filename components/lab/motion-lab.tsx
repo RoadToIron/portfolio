@@ -11,15 +11,14 @@ import {
 } from "react";
 import {
   AnimatePresence,
-  motion,
+  LazyMotion,
+  m,
   useReducedMotion,
   type Transition,
 } from "framer-motion";
 import {
   Bell,
   Check,
-  CircleAlert,
-  Keyboard,
   Pause,
   Play,
   Plus,
@@ -29,347 +28,55 @@ import {
   X,
 } from "lucide-react";
 
-/* ------------------------------------------------------------------ */
-/*  Settings & shared helpers                                          */
-/* ------------------------------------------------------------------ */
+import {
+  DEFAULTS,
+  LabCard,
+  PALETTE,
+  SmallLabel,
+  StatusLine,
+  effectiveEase,
+  fadeTransition,
+  motionTransition,
+  type EasingKey,
+  type LabProps,
+  type Palette,
+  type Settings,
+} from "./shared";
+import OptimisticLab from "./optimistic-lab";
 
-type EasingKey = "expo" | "standard" | "spring";
-type Theme = "light" | "dark";
+/**
+ * Mounts a lab only when it gets near the viewport. Eight live demos hydrating
+ * at once made the page slow on phones; the placeholder keeps the title in the
+ * page (and holds the space) until then.
+ */
+function WhenNear({ title, pal, children }: { title: string; pal: Palette; children: ReactNode }) {
+  const [near, setNear] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
 
-type Settings = {
-  duration: number;
-  distance: number;
-  easing: EasingKey;
-  reduced: boolean;
-  theme: Theme;
-};
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setNear(true);
+      },
+      { rootMargin: "600px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
 
-const DEFAULTS: Settings = {
-  duration: 320,
-  distance: 12,
-  easing: "expo",
-  reduced: false,
-  theme: "dark",
-};
-
-const CUBIC = {
-  expo: [0.22, 1, 0.36, 1],
-  standard: [0.4, 0, 0.2, 1],
-} as const;
-
-type Cubic = readonly [number, number, number, number];
-
-function effectiveEase(easing: EasingKey): Cubic {
-  return easing === "spring" ? CUBIC.standard : CUBIC[easing];
-}
-
-/** Transition for transform / layout motion, honouring reduced motion. */
-function motionTransition(settings: Settings, reduce: boolean, delay = 0): Transition {
-  if (reduce) return { duration: 0, delay: 0 };
-  if (settings.easing === "spring") {
-    return { type: "spring", stiffness: 240, damping: 24, delay };
-  }
-  return { duration: settings.duration / 1000, ease: effectiveEase(settings.easing), delay };
-}
-
-/** Transition for opacity-only motion. */
-function fadeTransition(settings: Settings, reduce: boolean): Transition {
-  return { duration: reduce ? 0 : Math.min(settings.duration, 360) / 1000, ease: CUBIC.standard };
-}
-
-const PALETTE = {
-  light: {
-    card: "border-line-strong/70 bg-white text-ink",
-    header: "border-line",
-    stage: "border-line bg-[#f6f5f3]",
-    muted: "text-muted",
-    faint: "text-muted",
-    btn: "border-line-strong bg-white text-ink hover:border-ink",
-    btnPrimary: "bg-ink text-paper hover:bg-cobalt",
-    input: "border-line-strong bg-white text-ink placeholder:text-muted",
-    chip: "border-line bg-white text-muted",
-    ok: "border-emerald-200 bg-emerald-50 text-emerald-800",
-    bad: "border-red-200 bg-red-50 text-red-700",
-    info: "border-cobalt/25 bg-cobalt/10 text-cobalt-strong",
-    neutral: "border-line-strong bg-white text-muted",
-    row: "border-line bg-white",
-    rail: "bg-line-strong/60",
-    knob: "bg-ink",
-    dotA: "bg-cobalt",
-    dotB: "bg-ink",
-    overlay: "bg-ink/35",
-    drawer: "bg-white text-ink border-line-strong",
-    code: "bg-[#efeeec] text-ink",
-    activeTab: "bg-ink text-paper",
-    toast: "border-line-strong bg-white text-ink",
-    badge: "bg-cobalt text-white",
-    focus: "focus-visible:border-cobalt",
-    toggleOn: "bg-cobalt",
-    accent: "accent-cobalt",
-    warn: "text-amber-600",
-    check: "text-cobalt",
-    link: "underline decoration-cobalt underline-offset-4 transition-colors hover:text-cobalt",
-  },
-  dark: {
-    card: "border-slate-800 bg-slate-800/40 text-slate-200",
-    header: "border-slate-800",
-    stage: "border-slate-800 bg-slate-950/40",
-    muted: "text-slate-400",
-    faint: "text-slate-400",
-    btn: "border-slate-700 bg-slate-800/50 text-slate-200 hover:border-teal/60 hover:text-teal",
-    btnPrimary: "bg-teal text-navy hover:bg-[#8dffe9]",
-    input: "border-slate-700 bg-slate-950/40 text-slate-100 placeholder:text-slate-400",
-    chip: "border-slate-700 bg-slate-800/50 text-slate-300",
-    ok: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
-    bad: "border-red-500/30 bg-red-500/10 text-red-300",
-    info: "border-teal/30 bg-teal/10 text-teal",
-    neutral: "border-slate-700 bg-slate-800/50 text-slate-300",
-    row: "border-slate-800 bg-slate-950/40",
-    rail: "bg-slate-700",
-    knob: "bg-slate-200",
-    dotA: "bg-teal",
-    dotB: "bg-slate-300",
-    overlay: "bg-slate-950/75",
-    drawer: "border-slate-700 bg-slate-900 text-slate-100",
-    code: "bg-slate-800 text-slate-200",
-    activeTab: "bg-teal text-navy",
-    toast: "border-slate-700 bg-[#172033] text-slate-100",
-    badge: "bg-teal text-navy",
-    focus: "focus-visible:border-teal",
-    toggleOn: "bg-teal",
-    accent: "accent-teal",
-    warn: "text-amber-300",
-    check: "text-teal",
-    link: "underline decoration-teal/60 underline-offset-4 transition-colors hover:text-teal",
-  },
-} as const;
-
-type Palette = (typeof PALETTE)[Theme];
-
-type LabProps = {
-  settings: Settings;
-  reduce: boolean;
-  pal: Palette;
-};
-
-/* ------------------------------------------------------------------ */
-/*  Shell                                                              */
-/* ------------------------------------------------------------------ */
-
-function LabCard({
-  index,
-  title,
-  summary,
-  hint,
-  pal,
-  children,
-  onReset,
-}: {
-  index: string;
-  title: string;
-  summary: string;
-  hint: ReactNode;
-  pal: Palette;
-  children: ReactNode;
-  onReset?: () => void;
-}) {
-  const id = useId();
+  if (near) return <>{children}</>;
   return (
-    <motion.section
-      layout
-      aria-labelledby={`${id}-title`}
-      className={`flex flex-col overflow-hidden rounded-2xl border shadow-[0_24px_50px_-44px_rgba(0,0,0,0.55)] ${pal.card}`}
-    >
-      <header className={`flex items-start justify-between gap-4 border-b px-5 py-4 sm:px-6 ${pal.header}`}>
-        <div className="flex min-w-0 items-start gap-3">
-          <span
-            className={`mt-0.5 inline-flex h-6 shrink-0 items-center rounded-md px-1.5 font-mono text-[10.5px] tracking-[0.08em] ${pal.badge}`}
-          >
-            {index}
-          </span>
-          <div className="min-w-0">
-            <h2 id={`${id}-title`} className="text-[16px] font-semibold leading-snug tracking-[-0.02em]">
-              {title}
-            </h2>
-            <p className={`mt-1 text-[13px] leading-relaxed ${pal.muted}`}>{summary}</p>
-          </div>
-        </div>
-        {onReset ? (
-          <button
-            type="button"
-            onClick={onReset}
-            className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 font-mono text-[10.5px] uppercase tracking-[0.08em] transition-colors ${pal.btn}`}
-            aria-label={`Reset lab ${index}: ${title}`}
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            Reset
-          </button>
-        ) : null}
-      </header>
-
-      <div className="flex flex-1 flex-col gap-4 p-5 sm:p-6">
-        <div className={`relative rounded-xl border p-4 sm:p-5 ${pal.stage}`}>{children}</div>
-        <p className={`flex items-start gap-2 text-[12.5px] leading-relaxed ${pal.muted}`}>
-          <Keyboard className="mt-0.5 h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
-          <span>{hint}</span>
-        </p>
-      </div>
-    </motion.section>
+    <div ref={ref} className={`flex h-full min-h-[440px] flex-col rounded-md border p-4 sm:p-6 ${pal.card}`}>
+      <h2 className="heading text-[17px]">{title}</h2>
+      <p className={`mt-1.5 text-[14px] ${pal.muted}`}>The demo loads when you scroll to it.</p>
+    </div>
   );
 }
 
-function StatusLine({ pal, children, tone = "neutral" }: { pal: Palette; children: ReactNode; tone?: "neutral" | "ok" | "bad" | "info" }) {
-  return (
-    <p
-      role="status"
-      aria-live="polite"
-      className={`flex min-h-[34px] items-center gap-2 rounded-lg border px-3 py-1.5 font-mono text-[11.5px] leading-snug ${pal[tone]}`}
-    >
-      {children}
-    </p>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  01 · Optimistic rollback                                           */
-/* ------------------------------------------------------------------ */
-
-const SAVE_MS = 1500;
-
-function OptimisticLab({ pal }: LabProps) {
-  const [serverValue, setServerValue] = useState("Draft v1");
-  const [draft, setDraft] = useState("Draft v1");
-  const [shown, setShown] = useState("Draft v1");
-  const [phase, setPhase] = useState<"idle" | "saving" | "saved" | "rolled-back">("idle");
-  const [snapshot, setSnapshot] = useState<string | null>(null);
-  const timer = useRef<number | null>(null);
-  const attempt = useRef(0);
-
-  const clearTimer = () => {
-    if (timer.current) window.clearTimeout(timer.current);
-    timer.current = null;
-  };
-
-  useEffect(() => clearTimer, []);
-
-  const reset = () => {
-    clearTimer();
-    attempt.current++;
-    setServerValue("Draft v1");
-    setDraft("Draft v1");
-    setShown("Draft v1");
-    setPhase("idle");
-    setSnapshot(null);
-  };
-
-  const save = () => {
-    const next = draft.trim();
-    if (!next || phase === "saving") return;
-    const id = ++attempt.current;
-    const previous = shown; // rollback target = what the user last saw accepted
-    setSnapshot(previous);
-    setShown(next); // optimistic: UI updates before the request resolves
-    setPhase("saving");
-    clearTimer();
-    timer.current = window.setTimeout(() => {
-      if (attempt.current !== id) return;
-      if (next.toLowerCase().includes("fail")) {
-        setShown(previous); // rollback
-        setPhase("rolled-back");
-      } else {
-        setServerValue(next);
-        setPhase("saved");
-      }
-    }, reduceDelay);
-  };
-
-  // Slightly faster than the real LOCATE round-trip would be; still long
-  // enough to click around while the request is pending.
-  const reduceDelay = SAVE_MS;
-
-  return (
-    <LabCard
-      index="01"
-      title="Optimistic save with snapshot rollback"
-      summary="The value changes on screen immediately. Include “fail” in the text and the save rolls back to the last accepted value."
-      pal={pal}
-      onReset={reset}
-      hint={
-        <>
-          Try saving “Draft v2”, then saving “please fail”. While a save is pending, keep typing — the
-          rollback restores the last accepted value, not your in-progress draft.
-        </>
-      }
-    >
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className={`rounded-lg border px-3.5 py-3 ${pal.row}`}>
-          <p className={`font-mono text-[10px] uppercase tracking-[0.14em] ${pal.faint}`}>Server has</p>
-          <p className="mt-1.5 text-[15px] font-medium">{serverValue}</p>
-        </div>
-        <div className={`rounded-lg border px-3.5 py-3 ${pal.row}`}>
-          <p className={`font-mono text-[10px] uppercase tracking-[0.14em] ${pal.faint}`}>
-            UI shows {phase === "saving" ? "· optimistic" : phase === "rolled-back" ? "· rolled back" : ""}
-          </p>
-          <p className="mt-1.5 text-[15px] font-medium">{shown}</p>
-        </div>
-      </div>
-
-      <form
-        className="mt-4 flex flex-col gap-2 sm:flex-row"
-        onSubmit={(event) => {
-          event.preventDefault();
-          save();
-        }}
-      >
-        <label htmlFor="optimistic-input" className="sr-only">
-          Draft title
-        </label>
-        <input
-          id="optimistic-input"
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          className={`h-10 w-full min-w-0 rounded-lg border px-3 text-[14px] transition-colors sm:flex-1 ${pal.focus} ${pal.input}`}
-          placeholder="Draft title"
-          autoComplete="off"
-        />
-        <button
-          type="submit"
-          disabled={phase === "saving" || !draft.trim()}
-          className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-[13.5px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${pal.btnPrimary}`}
-        >
-          {phase === "saving" ? "Saving…" : "Save"}
-        </button>
-      </form>
-
-      <div className="mt-3">
-        <StatusLine pal={pal} tone={phase === "rolled-back" ? "bad" : phase === "saved" ? "ok" : phase === "saving" ? "info" : "neutral"}>
-          {phase === "saving" && (
-            <>
-              <span className="relative flex h-2 w-2" aria-hidden="true">
-                <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 motion-reduce:hidden ${pal.dotA}`} />
-                <span className={`relative inline-flex h-2 w-2 rounded-full ${pal.dotA}`} />
-              </span>
-              Saving “{shown}” · snapshot kept: “{snapshot ?? shown}”
-            </>
-          )}
-          {phase === "saved" && (
-            <>
-              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              Accepted. Server and UI both show “{serverValue}”.
-            </>
-          )}
-          {phase === "rolled-back" && (
-            <>
-              <CircleAlert className="h-3.5 w-3.5" aria-hidden="true" />
-              Rejected (contains “fail”). Rolled back to “{shown}”.
-            </>
-          )}
-          {phase === "idle" && <>Idle. Server and UI agree on “{shown}”.</>}
-        </StatusLine>
-      </div>
-    </LabCard>
-  );
-}
+// framer-motion's animation features arrive after the page is interactive.
+const loadFeatures = () => import("./motion-features").then((mod) => mod.default);
 
 /* ------------------------------------------------------------------ */
 /*  02 · Race-guarded search                                           */
@@ -452,7 +159,7 @@ function SearchLab({ pal }: LabProps) {
         if (!alive.current) return;
         setPending((n) => Math.max(0, n - 1));
         if (guardRef.current && seq.current !== id) {
-          pushLog(`#${id} ✕ ignored — #${seq.current} is newer`);
+          pushLog(`#${id} ✕ ignored, #${seq.current} is newer`);
           return;
         }
         setResults(runSearch(q));
@@ -468,9 +175,8 @@ function SearchLab({ pal }: LabProps) {
 
   return (
     <LabCard
-      index="02"
       title="Debounced search with a stale-response guard"
-      summary="Queries wait 300 ms. Queries of three characters or fewer reply slowly (1.4 s), longer ones quickly (350 ms) — so an older reply can arrive late."
+      summary="Queries wait 300 ms. Queries of three characters or fewer reply slowly (1.4 s), longer ones quickly (350 ms), so an older reply can arrive late."
       pal={pal}
       onReset={reset}
       hint={
@@ -494,7 +200,7 @@ function SearchLab({ pal }: LabProps) {
             placeholder="Try: sh … then shirt"
             autoComplete="off"
             spellCheck={false}
-            className={`h-10 w-full rounded-lg border pl-9 pr-3 text-[14px] transition-colors ${pal.focus} ${pal.input}`}
+            className={`h-10 w-full rounded border pl-9 pr-3 text-[14px] transition-colors ${pal.focus} ${pal.input}`}
           />
         </div>
         <button
@@ -502,7 +208,7 @@ function SearchLab({ pal }: LabProps) {
           role="switch"
           aria-checked={guard}
           onClick={() => setGuard((v) => !v)}
-          className={`inline-flex h-10 shrink-0 items-center justify-between gap-3 rounded-lg border px-3 text-[13px] font-medium transition-colors ${pal.btn}`}
+          className={`inline-flex h-10 shrink-0 items-center justify-between gap-3 rounded border px-3 text-[14px] font-medium transition-colors ${pal.btn}`}
         >
           Stale-response guard
           <span
@@ -516,31 +222,31 @@ function SearchLab({ pal }: LabProps) {
         </button>
       </div>
 
-      <div className={`mt-3 rounded-lg border px-3.5 py-3 ${pal.row}`}>
+      <div className={`mt-3 rounded border px-3.5 py-3 ${pal.row}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-[13.5px] font-medium">
             {results.length} result{results.length === 1 ? "" : "s"} for “{applied}”
           </p>
-          <span className={`font-mono text-[10.5px] uppercase tracking-[0.1em] ${pal.faint}`}>
+          <span className={`text-[13px] ${pal.faint}`}>
             {pending > 0 ? `${pending} request${pending === 1 ? "" : "s"} in flight` : "idle"}
           </span>
         </div>
         <ul className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Search results">
           {results.slice(0, 8).map((item) => (
-            <li key={item} className={`rounded-md border px-2 py-1 text-[12px] ${pal.chip}`}>
+            <li key={item} className={`rounded-md border px-2 py-1 text-[13px] ${pal.chip}`}>
               {item}
             </li>
           ))}
           {results.length > 8 ? (
-            <li className={`rounded-md px-1 py-1 text-[12px] ${pal.faint}`}>+{results.length - 8} more</li>
+            <li className={`rounded-md px-1 py-1 text-[13px] ${pal.faint}`}>+{results.length - 8} more</li>
           ) : null}
           {results.length === 0 ? (
-            <li className={`py-1 text-[12.5px] ${pal.muted}`}>Nothing matched. Try “coat” or “bag”.</li>
+            <li className={`py-1 text-[13.5px] ${pal.muted}`}>Nothing matched. Try “coat” or “bag”.</li>
           ) : null}
         </ul>
       </div>
 
-      <ol className={`mt-3 space-y-1 font-mono text-[11px] leading-relaxed ${pal.muted}`} aria-label="Request log">
+      <ol className={`mt-3 space-y-1 font-mono text-[13px] leading-relaxed ${pal.muted}`} aria-label="Request log">
         {log.length === 0 ? <li className={pal.faint}>Request log will appear here…</li> : null}
         {log.map((line, index) => (
           <li key={`${index}-${line}`} className={line.includes("ignored") ? pal.warn : undefined}>
@@ -588,9 +294,8 @@ function StaggerLab({ settings, reduce, pal }: LabProps) {
 
   return (
     <LabCard
-      index="03"
       title="Staggered entrance and shared-layout reorder"
-      summary="Items enter one after another using the global distance and duration. Shuffle animates positions with layout — no CSS transitions."
+      summary="Items enter one after another using the global distance and duration. Shuffle animates positions with layout, not CSS transitions."
       pal={pal}
       onReset={() => {
         setItems(STAGGER_ITEMS);
@@ -605,33 +310,33 @@ function StaggerLab({ settings, reduce, pal }: LabProps) {
       }
     >
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={replay} className={`inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium transition-colors ${pal.btnPrimary}`}>
+        <button type="button" onClick={replay} className={`inline-flex h-9 items-center gap-2 rounded px-3.5 text-[14px] font-medium transition-colors ${pal.btnPrimary}`}>
           <Play className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true" />
           Replay entrance
         </button>
-        <button type="button" onClick={shuffle} className={`inline-flex h-9 items-center gap-2 rounded-lg border px-3.5 text-[13px] font-medium transition-colors ${pal.btn}`}>
+        <button type="button" onClick={shuffle} className={`inline-flex h-9 items-center gap-2 rounded border px-3.5 text-[14px] font-medium transition-colors ${pal.btn}`}>
           <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
           Shuffle
         </button>
       </div>
 
-      <motion.ul layout className="mt-4 grid gap-2 sm:grid-cols-2" aria-label="Demo category list">
+      <m.ul layout className="mt-4 grid gap-2 sm:grid-cols-2" aria-label="Demo category list">
         {items.map((label, index) => (
-          <motion.li
+          <m.li
             key={`${run}-${label}`}
             layout
             initial={reduce ? false : { opacity: 0, y: settings.distance }}
             animate={{ opacity: 1, y: 0 }}
             transition={motionTransition(settings, reduce, index * step)}
-            className={`flex items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-[13.5px] ${pal.row}`}
+            className={`flex items-center justify-between gap-3 rounded border px-3.5 py-2.5 text-[13.5px] ${pal.row}`}
           >
             <span className="font-medium">{label}</span>
-            <span className={`font-mono text-[10.5px] ${pal.faint}`}>
-              {String(index + 1).padStart(2, "0")}
+            <span className={`text-[13px] tabular-nums ${pal.faint}`}>
+              {index + 1}
             </span>
-          </motion.li>
+          </m.li>
         ))}
-      </motion.ul>
+      </m.ul>
     </LabCard>
   );
 }
@@ -702,7 +407,6 @@ function DrawerLab({ settings, reduce, pal }: LabProps) {
 
   return (
     <LabCard
-      index="04"
       title="Drawer with a focus trap, Escape and focus return"
       summary="A mini cart drawer that behaves like a modal: Tab cycles inside it, Escape closes it, and focus goes back to the button that opened it."
       pal={pal}
@@ -717,7 +421,7 @@ function DrawerLab({ settings, reduce, pal }: LabProps) {
       <div className="flex min-h-[230px] flex-col items-start justify-between gap-4">
         <div>
           <p className="text-[14px] font-medium">Storefront header</p>
-          <p className={`mt-1 max-w-[38ch] text-[12.5px] leading-relaxed ${pal.muted}`}>
+          <p className={`mt-1 max-w-[38ch] text-[13.5px] leading-relaxed ${pal.muted}`}>
             The trigger stays in the page underneath. While the drawer is open, the page behind it is
             dimmed and unreachable by keyboard.
           </p>
@@ -728,7 +432,7 @@ function DrawerLab({ settings, reduce, pal }: LabProps) {
           onClick={openDrawer}
           aria-haspopup="dialog"
           aria-expanded={open}
-          className={`inline-flex h-10 items-center gap-2 rounded-lg px-4 text-[13.5px] font-medium transition-colors ${pal.btnPrimary}`}
+          className={`inline-flex h-10 items-center gap-2 rounded px-4 text-[13.5px] font-medium transition-colors ${pal.btnPrimary}`}
         >
           Open bag drawer
         </button>
@@ -736,7 +440,7 @@ function DrawerLab({ settings, reduce, pal }: LabProps) {
 
       <AnimatePresence>
         {open ? (
-          <motion.div
+          <m.div
             key="drawer-layer"
             className="absolute inset-0 z-20"
             initial={{ opacity: 0 }}
@@ -746,10 +450,10 @@ function DrawerLab({ settings, reduce, pal }: LabProps) {
           >
             <div
               aria-hidden="true"
-              className={`absolute inset-0 rounded-xl ${pal.overlay}`}
+              className={`absolute inset-0 rounded-md ${pal.overlay}`}
               onClick={close}
             />
-            <motion.div
+            <m.div
               ref={panelRef}
               role="dialog"
               aria-modal="true"
@@ -758,7 +462,7 @@ function DrawerLab({ settings, reduce, pal }: LabProps) {
               animate={reduce ? { opacity: 1, x: 0 } : { x: 0 }}
               exit={reduce ? { opacity: 0, x: 0 } : { x: "100%" }}
               transition={motionTransition(settings, reduce)}
-              className={`absolute inset-y-0 right-0 flex w-[86%] max-w-[300px] flex-col rounded-xl border-l shadow-2xl ${pal.drawer}`}
+              className={`absolute inset-y-0 right-0 flex w-[86%] max-w-[300px] flex-col rounded-md border-l shadow-2xl ${pal.drawer}`}
             >
               <div className={`flex items-center justify-between border-b px-4 py-3 ${pal.header}`}>
                 <h3 id="lab-drawer-title" className="text-[14px] font-semibold tracking-[-0.01em]">
@@ -769,7 +473,7 @@ function DrawerLab({ settings, reduce, pal }: LabProps) {
                   data-autofocus
                   onClick={close}
                   aria-label="Close bag drawer"
-                  className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${pal.btn}`}
+                  className={`flex h-9 w-8 items-center justify-center rounded border transition-colors ${pal.btn}`}
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -780,22 +484,22 @@ function DrawerLab({ settings, reduce, pal }: LabProps) {
                   ["Suede Driving Loafer", "2,390 EGP"],
                   ["Gold Hoop Earrings", "1,390 EGP"],
                 ].map(([name, price]) => (
-                  <li key={name} className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 ${pal.row}`}>
+                  <li key={name} className={`flex items-center justify-between gap-3 rounded border px-3 py-2.5 ${pal.row}`}>
                     <span>{name}</span>
-                    <span className="font-mono text-[11.5px]">{price}</span>
+                    <span className="tabular-nums">{price}</span>
                   </li>
                 ))}
               </ul>
               <div className={`space-y-2 border-t p-4 ${pal.header}`}>
-                <button type="button" onClick={close} className={`flex h-9 w-full items-center justify-center rounded-lg text-[13px] font-medium transition-colors ${pal.btnPrimary}`}>
+                <button type="button" onClick={close} className={`flex h-9 w-full items-center justify-center rounded text-[14px] font-medium transition-colors ${pal.btnPrimary}`}>
                   Continue to checkout
                 </button>
-                <button type="button" onClick={close} className={`flex h-9 w-full items-center justify-center rounded-lg border text-[13px] font-medium transition-colors ${pal.btn}`}>
+                <button type="button" onClick={close} className={`flex h-9 w-full items-center justify-center rounded border text-[14px] font-medium transition-colors ${pal.btn}`}>
                   Keep shopping
                 </button>
               </div>
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         ) : null}
       </AnimatePresence>
 
@@ -816,7 +520,7 @@ const TAB_DATA = [
   {
     id: "overview",
     label: "Overview",
-    body: "A demo product panel used only to show the shared indicator moving between tabs. The selected pill is one element that changes parent with layoutId.",
+    body: "A demo product panel used only to show the shared indicator moving between tabs. The highlight is one element that changes parent with layoutId.",
     points: ["One layoutId shared by all tabs", "Arrow keys move selection and focus", "Panels fade and shift by the global distance"],
   },
   {
@@ -828,7 +532,7 @@ const TAB_DATA = [
   {
     id: "reviews",
     label: "Notes",
-    body: "Reduced motion zeroes the duration of both the pill and the panel, so state still changes clearly without travel. That is the same switch used across the site.",
+    body: "Reduced motion zeroes the duration of both the pill and the panel, so state still changes clearly without travel. It is the same switch every lab on this page uses.",
     points: ["Indicator travel respects reduced motion", "Content stays readable at any duration", "Try 1000 ms with a large distance to see the curve"],
   },
 ];
@@ -853,9 +557,8 @@ function TabsLab({ settings, reduce, pal }: LabProps) {
 
   return (
     <LabCard
-      index="05"
       title="Tabs with a shared-layout indicator"
-      summary="One pill element travels between tabs with layoutId; panel content fades and shifts by the global distance."
+      summary="One highlight travels between tabs with layoutId. The panel fades and shifts by the global distance."
       pal={pal}
       onReset={() => setActive(0)}
       hint={
@@ -866,7 +569,7 @@ function TabsLab({ settings, reduce, pal }: LabProps) {
         </>
       }
     >
-      <div role="tablist" aria-label="Demo product sections" className={`inline-flex max-w-full gap-1 overflow-x-auto rounded-full border p-1 ${pal.chip}`}>
+      <div role="tablist" aria-label="Demo product sections" className={`inline-flex max-w-full gap-1 overflow-x-auto rounded border p-1 ${pal.chip}`}>
         {TAB_DATA.map((tab, index) => {
           const selected = index === active;
           return (
@@ -883,18 +586,18 @@ function TabsLab({ settings, reduce, pal }: LabProps) {
               tabIndex={selected ? 0 : -1}
               onClick={() => setActive(index)}
               onKeyDown={(event) => onKeyDown(event, index)}
-              className={`relative shrink-0 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-colors ${
+              className={`relative shrink-0 rounded px-3.5 py-2 text-[14px] font-medium transition-colors ${
                 selected ? "text-transparent" : pal.muted
               }`}
             >
               {selected ? (
-                <motion.span
+                <m.span
                   layoutId={`${baseId}-pill`}
-                  className={`absolute inset-0 rounded-full ${pal.activeTab}`}
+                  className={`absolute inset-0 rounded ${pal.activeTab}`}
                   transition={motionTransition(settings, reduce)}
                 />
               ) : null}
-              <span className={`relative z-10 ${selected ? (settings.theme === "dark" ? "text-navy" : "text-paper") : ""}`}>
+              <span className={`relative z-10 ${selected ? pal.activeTabText : ""}`}>
                 {tab.label}
               </span>
             </button>
@@ -907,10 +610,10 @@ function TabsLab({ settings, reduce, pal }: LabProps) {
         id={`${baseId}-panel`}
         aria-labelledby={`${baseId}-tab-${active}`}
         tabIndex={0}
-        className={`mt-4 min-h-[168px] rounded-lg border p-4 focus-visible:outline-offset-2 ${pal.row}`}
+        className={`mt-4 min-h-[168px] rounded border p-4 focus-visible:outline-offset-2 ${pal.row}`}
       >
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div
+          <m.div
             key={current.id}
             initial={reduce ? { opacity: 0 } : { opacity: 0, x: settings.distance }}
             animate={{ opacity: 1, x: 0 }}
@@ -921,13 +624,13 @@ function TabsLab({ settings, reduce, pal }: LabProps) {
             <p className={`mt-2 text-[13px] leading-relaxed ${pal.muted}`}>{current.body}</p>
             <ul className="mt-3 space-y-1.5">
               {current.points.map((point) => (
-                <li key={point} className="flex items-start gap-2 text-[12.5px] leading-snug">
+                <li key={point} className="flex items-start gap-2 text-[13.5px] leading-snug">
                   <Check className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${pal.check}`} aria-hidden="true" />
                   <span>{point}</span>
                 </li>
               ))}
             </ul>
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </div>
     </LabCard>
@@ -964,9 +667,8 @@ function SpringTweenLab({ settings, reduce, pal }: LabProps) {
 
   return (
     <LabCard
-      index="06"
       title="Spring vs tween, side by side"
-      summary="The same distance, two transition models. Spring is physical (stiffness 170, damping 16); the tween lane uses the global duration and curve."
+      summary="The same distance, two transition models. The spring uses stiffness 170 and damping 16. The tween uses the duration and curve from the bar."
       pal={pal}
       onReset={() => setLaunched(false)}
       hint={
@@ -997,11 +699,11 @@ function SpringTweenLab({ settings, reduce, pal }: LabProps) {
         ].map((lane) => (
           <div key={lane.name}>
             <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-              <p className="text-[13px] font-medium">{lane.name}</p>
-              <p className={`font-mono text-[10.5px] ${pal.faint}`}>{lane.meta}</p>
+              <p className="text-[14px] font-medium">{lane.name}</p>
+              <p className={`font-mono text-[13px] ${pal.faint}`}>{lane.meta}</p>
             </div>
-            <div ref={lane.name === "Spring" ? laneRef : undefined} className={`relative h-12 overflow-hidden rounded-lg ${pal.rail}`}>
-              <motion.span
+            <div ref={lane.name === "Spring" ? laneRef : undefined} className={`relative h-12 overflow-hidden rounded ${pal.rail}`}>
+              <m.span
                 aria-hidden="true"
                 className={`absolute left-[6px] top-1/2 h-6 w-6 -translate-y-1/2 rounded-full shadow ${lane.dot}`}
                 initial={false}
@@ -1017,7 +719,7 @@ function SpringTweenLab({ settings, reduce, pal }: LabProps) {
         <button
           type="button"
           onClick={() => setLaunched((v) => !v)}
-          className={`inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium transition-colors ${pal.btnPrimary}`}
+          className={`inline-flex h-9 items-center gap-2 rounded px-3.5 text-[14px] font-medium transition-colors ${pal.btnPrimary}`}
         >
           <Play className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true" />
           {launched ? "Send back" : "Release both"}
@@ -1025,11 +727,11 @@ function SpringTweenLab({ settings, reduce, pal }: LabProps) {
         <button
           type="button"
           onClick={() => setLaunched(false)}
-          className={`inline-flex h-9 items-center rounded-lg border px-3.5 text-[13px] font-medium transition-colors ${pal.btn}`}
+          className={`inline-flex h-9 items-center rounded border px-3.5 text-[14px] font-medium transition-colors ${pal.btn}`}
         >
           Return to start
         </button>
-        <span className={`inline-flex items-center font-mono text-[10.5px] ${pal.faint}`}>
+        <span className={`inline-flex items-center text-[13px] ${pal.faint}`}>
           travel {Math.round(travel)} px
         </span>
       </div>
@@ -1052,9 +754,8 @@ function ReducedMotionLab({
 
   return (
     <LabCard
-      index="07"
-      title="Reduced motion, honoured everywhere"
-      summary="Global switch. When on — or when the operating system asks for reduced motion — transforms are zeroed and durations collapse to 0 ms in every lab on this page."
+      title="Reduced motion"
+      summary="One switch for the whole page. When it is on, or your system asks for reduced motion, every lab drops transforms and runs at 0 ms."
       pal={pal}
       onReset={() => setRun(0)}
       hint={
@@ -1071,7 +772,7 @@ function ReducedMotionLab({
           aria-checked={reduce}
           onClick={onToggleReduced}
           disabled={systemReduce}
-          className={`inline-flex h-10 items-center gap-3 rounded-lg border px-3.5 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-70 ${pal.btn}`}
+          className={`inline-flex h-10 items-center gap-3 rounded border px-3.5 text-[14px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-70 ${pal.btn}`}
         >
           <span
             aria-hidden="true"
@@ -1086,15 +787,15 @@ function ReducedMotionLab({
         <button
           type="button"
           onClick={() => setRun((n) => n + 1)}
-          className={`inline-flex h-10 items-center gap-2 rounded-lg px-4 text-[13px] font-medium transition-colors ${pal.btnPrimary}`}
+          className={`inline-flex h-10 items-center gap-2 rounded px-4 text-[14px] font-medium transition-colors ${pal.btnPrimary}`}
         >
           <Play className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true" />
           Run entrance
         </button>
       </div>
 
-      <div className={`mt-4 flex h-24 items-center overflow-hidden rounded-lg border px-5 ${pal.row}`}>
-        <motion.div
+      <div className={`mt-4 flex h-24 items-center overflow-hidden rounded border px-5 ${pal.row}`}>
+        <m.div
           key={run}
           initial={run === 0 ? false : reduce ? { opacity: 0 } : { opacity: 0, x: -Math.max(settings.distance * 4, 32) }}
           animate={{ opacity: 1, x: 0 }}
@@ -1105,20 +806,20 @@ function ReducedMotionLab({
           }
           className="flex items-center gap-3"
         >
-          <span className={`flex h-10 w-10 items-center justify-center rounded-lg font-mono text-[12px] ${pal.badge}`}>
-            07
+          <span aria-hidden="true" className={`flex h-10 w-10 items-center justify-center rounded heading text-[15px] ${pal.badge}`}>
+            M
           </span>
           <div>
             <p className="text-[13.5px] font-medium">A panel that would slide in</p>
-            <p className={`text-[12px] ${pal.muted}`}>Fades only when motion is reduced</p>
+            <p className={`text-[13px] ${pal.muted}`}>Fades only when motion is reduced</p>
           </div>
-        </motion.div>
+        </m.div>
       </div>
 
       <div className="mt-3">
         <StatusLine pal={pal} tone={reduce ? "info" : "neutral"}>
           {systemReduce
-            ? "System preference: reduce — movement is disabled for everyone on this page."
+            ? "Your system asks for reduced motion, so movement is off on this page."
             : reduce
               ? "Effective transition: opacity only, 0 ms. Transforms skipped."
               : settings.easing === "spring"
@@ -1136,7 +837,7 @@ function ReducedMotionLab({
 
 const TOAST_MESSAGES = [
   "Added “Burgundy Wrap Coat” to your bag.",
-  "Wishlist updated — saved for later.",
+  "Wishlist updated. Saved for later.",
   "Address saved as default.",
   "Order LOC-16 marked as shipped.",
   "Price drop on an item in your wishlist.",
@@ -1176,13 +877,13 @@ function Toast({
   }, [paused, onDismiss, toast.id]);
 
   return (
-    <motion.li
+    <m.li
       layout
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: settings.distance, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={reduce ? { opacity: 0 } : { opacity: 0, x: settings.distance * 2 }}
       transition={motionTransition(settings, reduce)}
-      className={`flex items-center gap-3 rounded-lg border px-3 py-2.5 text-[13px] shadow-sm ${pal.toast}`}
+      className={`flex items-center gap-3 rounded border px-3 py-2.5 text-[13px] shadow-sm ${pal.toast}`}
     >
       <Bell className={`h-4 w-4 shrink-0 ${pal.check}`} aria-hidden="true" />
       <span className="min-w-0 flex-1 leading-snug">{toast.text}</span>
@@ -1194,7 +895,7 @@ function Toast({
       >
         <X className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
-    </motion.li>
+    </m.li>
   );
 }
 
@@ -1217,7 +918,6 @@ function ToastLab({ settings, reduce, pal }: LabProps) {
 
   return (
     <LabCard
-      index="08"
       title="Pausable toast queue"
       summary="Toasts enter, stack with layout animation and auto-dismiss after 3.6 s. Pausing freezes every countdown mid-flight; resuming continues from the remaining time."
       pal={pal}
@@ -1237,7 +937,7 @@ function ToastLab({ settings, reduce, pal }: LabProps) {
         <button
           type="button"
           onClick={addToast}
-          className={`inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-[13px] font-medium transition-colors ${pal.btnPrimary}`}
+          className={`inline-flex h-9 items-center gap-2 rounded px-3.5 text-[14px] font-medium transition-colors ${pal.btnPrimary}`}
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           Send a toast
@@ -1247,7 +947,7 @@ function ToastLab({ settings, reduce, pal }: LabProps) {
           onClick={() => setPaused((v) => !v)}
           aria-pressed={paused}
           disabled={toasts.length === 0}
-          className={`inline-flex h-9 items-center gap-2 rounded-lg border px-3.5 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${pal.btn}`}
+          className={`inline-flex h-9 items-center gap-2 rounded border px-3.5 text-[14px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${pal.btn}`}
         >
           {paused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
           {paused ? "Resume" : "Pause"}
@@ -1256,17 +956,17 @@ function ToastLab({ settings, reduce, pal }: LabProps) {
           type="button"
           onClick={() => setToasts([])}
           disabled={toasts.length === 0}
-          className={`inline-flex h-9 items-center rounded-lg border px-3.5 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${pal.btn}`}
+          className={`inline-flex h-9 items-center rounded border px-3.5 text-[14px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${pal.btn}`}
         >
           Clear all
         </button>
-        <span className={`ml-auto inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.08em] ${pal.faint}`}>
+        <span className={`ml-auto inline-flex items-center gap-2 text-[13px] ${pal.faint}`}>
           {paused ? "Paused" : "Running"} · {visible} visible
           {toasts.length > 3 ? ` · ${toasts.length - 3} queued` : ""}
         </span>
       </div>
 
-      <div className={`mt-4 min-h-[200px] rounded-lg border p-3 sm:p-4 ${pal.row}`}>
+      <div className={`mt-4 min-h-[200px] rounded border p-3 sm:p-4 ${pal.row}`}>
         <ul className="space-y-2" aria-live="polite" aria-label="Notifications">
           <AnimatePresence initial={false} mode="popLayout">
             {toasts.slice(-3).map((toast) => (
@@ -1283,7 +983,7 @@ function ToastLab({ settings, reduce, pal }: LabProps) {
           </AnimatePresence>
         </ul>
         {toasts.length === 0 ? (
-          <p className={`flex h-[160px] items-center justify-center text-center text-[12.5px] ${pal.faint}`}>
+          <p className={`flex h-[160px] items-center justify-center text-center text-[13.5px] ${pal.faint}`}>
             No notifications yet. Press “Send a toast”.
           </p>
         ) : null}
@@ -1295,12 +995,6 @@ function ToastLab({ settings, reduce, pal }: LabProps) {
 /* ------------------------------------------------------------------ */
 /*  Controls + root                                                    */
 /* ------------------------------------------------------------------ */
-
-function TinyLabel({ children, pal }: { children: ReactNode; pal: Palette }) {
-  return (
-    <span className={`font-mono text-[10px] uppercase tracking-[0.14em] ${pal.muted}`}>{children}</span>
-  );
-}
 
 export default function MotionLab() {
   const [settings, setSettings] = useState<Settings>(DEFAULTS);
@@ -1330,147 +1024,174 @@ export default function MotionLab() {
     settings.theme !== DEFAULTS.theme;
 
   return (
-    <div className={`transition-colors ${settings.theme === "dark" ? "bg-navy text-slate-300" : "bg-[#f4f3f1] text-ink"}`}>
-      {/* Global controls */}
-      <section
-        aria-label="Global motion controls"
-        className={`no-print sticky top-16 z-30 border-b backdrop-blur-xl ${
-          settings.theme === "dark"
-            ? "border-slate-800 bg-navy/90"
-            : "border-line bg-[#f4f3f1]/92"
-        }`}
-      >
-        <div className="mx-auto flex max-w-site flex-wrap items-center gap-x-4 gap-y-3 px-5 py-3 sm:px-8">
-          <div className="flex items-center gap-2.5">
-            <TinyLabel pal={pal}>Duration</TinyLabel>
-            <input
-              type="range"
-              min={120}
-              max={1000}
-              step={20}
-              value={settings.duration}
-              onChange={(event) => update("duration", Number(event.target.value))}
-              aria-label="Animation duration in milliseconds"
-              aria-valuetext={`${settings.duration} milliseconds`}
-              className={`h-1.5 w-24 cursor-pointer sm:w-28 ${pal.accent}`}
-            />
-            <output className={`w-14 font-mono text-[11.5px] ${pal.muted}`}>{settings.duration} ms</output>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <TinyLabel pal={pal}>Distance</TinyLabel>
-            <input
-              type="range"
-              min={0}
-              max={32}
-              step={2}
-              value={settings.distance}
-              onChange={(event) => update("distance", Number(event.target.value))}
-              aria-label="Motion distance in pixels"
-              aria-valuetext={`${settings.distance} pixels`}
-              className={`h-1.5 w-20 cursor-pointer sm:w-24 ${pal.accent}`}
-            />
-            <output className={`w-10 font-mono text-[11.5px] ${pal.muted}`}>{settings.distance}px</output>
-          </div>
-
-          <label className="flex items-center gap-2.5">
-            <TinyLabel pal={pal}>Easing</TinyLabel>
-            <select
-              value={settings.easing}
-              onChange={(event) => update("easing", event.target.value as EasingKey)}
-              aria-label="Easing curve for tween animations"
-              className={`h-8 rounded-lg border px-2 text-[12px] transition-colors ${pal.focus} ${pal.input}`}
-            >
-              <option value="expo">Out expo</option>
-              <option value="standard">Standard</option>
-              <option value="spring">Spring</option>
-            </select>
-          </label>
-
-          <button
-            type="button"
-            role="switch"
-            aria-checked={reduce}
-            onClick={() => update("reduced", !reduce)}
-            disabled={systemReduce || Boolean(prefersReduced)}
-            className={`inline-flex h-8 items-center gap-2 rounded-lg border px-2.5 text-[12px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-70 ${pal.btn}`}
-            title={systemReduce ? "Your system requests reduced motion" : undefined}
-          >
-            <span
-              aria-hidden="true"
-              className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors ${reduce ? pal.toggleOn : pal.rail}`}
-            >
-              <span className={`absolute h-3 w-3 rounded-full bg-white shadow transition-transform ${reduce ? "translate-x-[15px]" : "translate-x-[2px]"}`} />
-            </span>
-            Reduced motion{systemReduce || prefersReduced ? " (system)" : ""}
-          </button>
-
-          <div className="flex items-center gap-2">
-            <div role="group" aria-label="Lab theme" className={`inline-flex rounded-lg border p-0.5 ${pal.chip}`}>
-              {(["light", "dark"] as const).map((theme) => (
-                <button
-                  key={theme}
-                  type="button"
-                  aria-pressed={settings.theme === theme}
-                  onClick={() => update("theme", theme)}
-                  className={`rounded-md px-2.5 py-1 text-[12px] font-medium capitalize transition-colors ${
-                    settings.theme === theme ? pal.activeTab : pal.muted
-                  }`}
-                >
-                  {theme}
-                </button>
-              ))}
+    <LazyMotion features={loadFeatures} strict>
+      <div className={`transition-colors ${pal.page}`}>
+        {/* Global controls */}
+        <section
+          aria-label="Global motion controls"
+          className={`no-print sticky top-0 z-30 border-b ${pal.bar}`}
+        >
+          <div className="mx-auto flex max-w-site flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3 sm:px-8">
+            <div className="flex items-center gap-2.5">
+              <SmallLabel pal={pal}>Duration</SmallLabel>
+              <input
+                type="range"
+                min={120}
+                max={1000}
+                step={20}
+                value={settings.duration}
+                onChange={(event) => update("duration", Number(event.target.value))}
+                aria-label="Animation duration in milliseconds"
+                aria-valuetext={`${settings.duration} milliseconds`}
+                className={`h-1.5 w-24 cursor-pointer sm:w-28 ${pal.accent}`}
+              />
+              <output className={`w-16 text-[13px] tabular-nums ${pal.muted}`}>{settings.duration} ms</output>
             </div>
+
+            <div className="flex items-center gap-2.5">
+              <SmallLabel pal={pal}>Distance</SmallLabel>
+              <input
+                type="range"
+                min={0}
+                max={32}
+                step={2}
+                value={settings.distance}
+                onChange={(event) => update("distance", Number(event.target.value))}
+                aria-label="Motion distance in pixels"
+                aria-valuetext={`${settings.distance} pixels`}
+                className={`h-1.5 w-20 cursor-pointer sm:w-24 ${pal.accent}`}
+              />
+              <output className={`w-12 text-[13px] tabular-nums ${pal.muted}`}>{settings.distance}px</output>
+            </div>
+
+            <label className="flex items-center gap-2.5">
+              <SmallLabel pal={pal}>Easing</SmallLabel>
+              <select
+                value={settings.easing}
+                onChange={(event) => update("easing", event.target.value as EasingKey)}
+                aria-label="Easing curve for tween animations"
+                className={`h-8 rounded border px-2 text-[13px] transition-colors ${pal.focus} ${pal.input}`}
+              >
+                <option value="expo">Out expo</option>
+                <option value="standard">Standard</option>
+                <option value="spring">Spring</option>
+              </select>
+            </label>
+
             <button
               type="button"
-              onClick={() => setSettings(DEFAULTS)}
-              disabled={!dirty}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${pal.btn}`}
+              role="switch"
+              aria-checked={reduce}
+              onClick={() => update("reduced", !reduce)}
+              disabled={systemReduce || Boolean(prefersReduced)}
+              className={`inline-flex h-9 items-center gap-2 rounded border px-2.5 text-[14px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-70 ${pal.btn}`}
+              title={systemReduce ? "Your system requests reduced motion" : undefined}
             >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Defaults
+              <span
+                aria-hidden="true"
+                className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors ${reduce ? pal.toggleOn : pal.rail}`}
+              >
+                <span className={`absolute h-3 w-3 rounded-full bg-white shadow transition-transform ${reduce ? "translate-x-[15px]" : "translate-x-[2px]"}`} />
+              </span>
+              Reduced motion{systemReduce || prefersReduced ? " (system)" : ""}
             </button>
+
+            <div className="flex items-center gap-2">
+              <div role="group" aria-label="Lab theme" className={`inline-flex rounded border p-0.5 ${pal.chip}`}>
+                {(["light", "dark"] as const).map((theme) => (
+                  <button
+                    key={theme}
+                    type="button"
+                    aria-pressed={settings.theme === theme}
+                    onClick={() => update("theme", theme)}
+                    className={`rounded-md px-2.5 py-1 text-[14px] font-medium capitalize transition-colors ${
+                      settings.theme === theme ? `${pal.activeTab} ${pal.activeTabText}` : pal.muted
+                    }`}
+                  >
+                    {theme}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setSettings(DEFAULTS)}
+                disabled={!dirty}
+                className={`inline-flex h-9 items-center gap-1.5 rounded border px-2.5 text-[14px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${pal.btn}`}
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                Defaults
+              </button>
+            </div>
           </div>
-        </div>
-        {reduce ? (
-          <p className={`mx-auto max-w-site px-5 pb-2.5 font-mono text-[10.5px] sm:px-8 ${settings.theme === "dark" ? "text-teal" : "text-cobalt-strong"}`}>
-            {systemReduce || prefersReduced
-              ? "System preference detected: reduce — transforms are disabled and durations are 0 ms on this page."
-              : "Reduced motion simulated: transforms are disabled and durations are 0 ms on this page."}
+          {reduce ? (
+            <p className={`mx-auto max-w-site px-4 pb-2.5 text-[13px] sm:px-8 ${pal.muted}`}>
+              {systemReduce || prefersReduced
+                ? "Your system asks for reduced motion. Transforms are off and durations are 0 ms on this page."
+                : "Reduced motion simulated: transforms are disabled and durations are 0 ms on this page."}
+            </p>
+          ) : null}
+        </section>
+
+        {/* Labs grid */}
+        <div className="mx-auto max-w-site px-4 py-10 sm:px-8 sm:py-14">
+          {/* Uneven spans so the page doesn't read as a wall of matching tiles. */}
+          <div className="grid gap-5 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <OptimisticLab pal={pal} />
+            </div>
+            <div className="lg:col-span-5">
+              <SearchLab {...labProps} />
+            </div>
+            <div className="lg:col-span-5">
+              <WhenNear title="Staggered entrance and shared-layout reorder" pal={pal}>
+                <StaggerLab {...labProps} />
+              </WhenNear>
+            </div>
+            <div className="lg:col-span-7">
+              <WhenNear title="Drawer with a focus trap, Escape and focus return" pal={pal}>
+                <DrawerLab {...labProps} />
+              </WhenNear>
+            </div>
+            <div className="lg:col-span-7">
+              <WhenNear title="Tabs with a shared-layout indicator" pal={pal}>
+                <TabsLab {...labProps} />
+              </WhenNear>
+            </div>
+            <div className="lg:col-span-5">
+              <WhenNear title="Spring vs tween, side by side" pal={pal}>
+                <SpringTweenLab {...labProps} />
+              </WhenNear>
+            </div>
+            <div className="lg:col-span-5">
+              <WhenNear title="Reduced motion" pal={pal}>
+                <ReducedMotionLab
+                  {...labProps}
+                  systemReduce={systemReduce || Boolean(prefersReduced)}
+                  onToggleReduced={() => update("reduced", !settings.reduced)}
+                />
+              </WhenNear>
+            </div>
+            <div className="lg:col-span-7">
+              <WhenNear title="Pausable toast queue" pal={pal}>
+                <ToastLab {...labProps} />
+              </WhenNear>
+            </div>
+          </div>
+
+          <p className={`mt-10 max-w-[72ch] text-[14px] leading-relaxed ${pal.muted}`}>
+            Nothing here is a recording. Every lab runs on the same small transition helper, and the
+            source is in{" "}
+            <code className={`rounded px-1.5 py-0.5 font-mono text-[13px] ${pal.code}`}>
+              components/lab/motion-lab.tsx
+            </code>
+            . The{" "}
+            <a href="/work/motion-lab" className={pal.link}>
+              Motion Lab write-up
+            </a>{" "}
+            explains why each one exists.
           </p>
-        ) : null}
-      </section>
-
-      {/* Labs grid */}
-      <div className="mx-auto max-w-site px-5 py-10 sm:px-8 sm:py-14">
-        <div className="grid gap-5 lg:grid-cols-2">
-          <OptimisticLab {...labProps} />
-          <SearchLab {...labProps} />
-          <StaggerLab {...labProps} />
-          <DrawerLab {...labProps} />
-          <TabsLab {...labProps} />
-          <SpringTweenLab {...labProps} />
-          <ReducedMotionLab
-            {...labProps}
-            systemReduce={systemReduce || Boolean(prefersReduced)}
-            onToggleReduced={() => update("reduced", !settings.reduced)}
-          />
-          <ToastLab {...labProps} />
         </div>
-
-        <p className={`mt-10 max-w-[72ch] text-[13px] leading-relaxed ${pal.muted}`}>
-          Every lab uses the same small transition helper and the same colour tokens; nothing here
-          is a screencast or a GIF. The source lives in{" "}
-          <code className={`rounded px-1.5 py-0.5 font-mono text-[12px] ${pal.code}`}>
-            components/lab/motion-lab.tsx
-          </code>{" "}
-          — read the quick overview in the{" "}
-          <a href="/work/motion-lab" className={pal.link}>
-            Motion Lab case study
-          </a>
-          .
-        </p>
       </div>
-    </div>
+    </LazyMotion>
   );
 }

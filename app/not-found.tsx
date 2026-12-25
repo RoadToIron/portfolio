@@ -1,29 +1,31 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <section className="mx-auto flex max-w-site flex-col items-start px-5 py-24 sm:px-8 sm:py-32">
-      <p className="eyebrow flex items-center gap-2.5">
-        <span aria-hidden="true" className="inline-block h-[2px] w-6 bg-cobalt" />
-        404 — page not found
+    <section className="mx-auto max-w-site px-4 py-16 sm:px-8 sm:py-24">
+      <p
+        lang="ar"
+        dir="rtl"
+        aria-hidden="true"
+        className="display select-none text-teal text-[clamp(6rem,30vw,20rem)] leading-none tracking-normal"
+      >
+        ٤٠٤
       </p>
-      <h1 className="display mt-5 max-w-[18ch] text-5xl sm:text-6xl">
+      <p className="mt-4 text-[17px] font-semibold text-muted">404, page not found</p>
+      <h1 className="display mt-3 max-w-[16ch] text-[clamp(2.4rem,7vw,4.5rem)] text-ink">
         This route never made it past review.
       </h1>
-      <p className="mt-5 max-w-[52ch] text-[17px] leading-relaxed text-muted">
-        The address may be mistyped, or the page moved while the site was being rebuilt. Here are
-        the routes that do exist.
+      <p className="mt-5 max-w-[52ch] text-[18px] leading-relaxed">
+        The address is mistyped, or the page moved when I rebuilt the site. These ones exist:
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href="/" className="btn btn-primary">
-          Back home
-          <ArrowRight className="h-4 w-4" data-arrow aria-hidden="true" />
+        <Link href="/" className="btn btn-teal">
+          Home
         </Link>
-        <Link href="/work/locate" className="btn btn-secondary">
-          LOCATE case study
+        <Link href="/work/locate" className="btn btn-teal-outline">
+          LOCATE
         </Link>
-        <Link href="/lab" className="btn btn-secondary">
+        <Link href="/lab" prefetch={false} className="btn btn-teal-outline">
           Motion Lab
         </Link>
       </div>

@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Download } from "lucide-react";
 import PrintButton from "@/components/print-button";
-import { ogImage, siteConfig } from "@/lib/site";
+import { inviaRole, ogImage, siteConfig } from "@/lib/site";
 
 const description =
   "One-page resume for Mohanad Alfy: experience at INVIA, the LOCATE marketplace project, technical skills and education. View online or download the PDF.";
-const ogTitle = "Resume — Mohanad Alfy";
+const ogTitle = "Resume | Mohanad Alfy";
 
 export const metadata: Metadata = {
   title: "Resume",
@@ -65,8 +65,7 @@ const skillGroups = [
 
 function SectionHeading({ children }: { children: ReactNode }) {
   return (
-    <h2 className="flex items-center gap-3 border-b border-[#d9d8d5] pb-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-ink">
-      <span aria-hidden="true" className="inline-block h-1.5 w-1.5 bg-cobalt" />
+    <h2 className="heading border-b-2 border-[#2563eb] pb-1 text-[15px] text-[#0a0a0a] print:text-[11pt]">
       {children}
     </h2>
   );
@@ -74,24 +73,17 @@ function SectionHeading({ children }: { children: ReactNode }) {
 
 export default function ResumePage() {
   return (
-    <div className="resume-page bg-[#f4f3f1] py-10 sm:py-14 print:bg-white print:py-0">
+    <div className="resume-page px-4 pb-14 pt-8 sm:px-8 sm:pt-12 print:bg-white print:py-0">
       {/* Screen-only toolbar */}
-      <div className="no-print mx-auto mb-7 flex max-w-[860px] flex-col gap-5 px-5 sm:px-0 md:flex-row md:items-end md:justify-between">
+      <div className="no-print mx-auto mb-8 flex max-w-[860px] flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="eyebrow flex items-center gap-2.5">
-            <span aria-hidden="true" className="inline-block h-[2px] w-6 bg-cobalt" />
-            Resume
-          </p>
-          <h1 className="display mt-3 text-balance text-[clamp(2rem,4.4vw,2.9rem)]">
-            One page. The same story as the rest of this site.
-          </h1>
-          <p className="mt-3 max-w-[58ch] text-[15px] leading-relaxed text-muted">
-            This resume is rendered from this page, so the PDF download and the web version stay in
-            sync. Print it directly if you prefer.
+          <h1 className="display text-[clamp(3rem,10vw,5.5rem)] text-ink">Resume</h1>
+          <p className="mt-3 max-w-[48ch] text-[17px] leading-relaxed">
+            One page, same content as the PDF. It prints cleanly too.
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-3">
-          <a href="/resume.pdf" download className="btn btn-primary">
+          <a href="/resume.pdf" download className="btn btn-teal">
             <Download className="h-4 w-4" aria-hidden="true" />
             Download PDF
           </a>
@@ -99,18 +91,18 @@ export default function ResumePage() {
         </div>
       </div>
 
-      {/* The sheet — this is what gets printed / exported to PDF */}
+      {/* The sheet: this is what gets printed or exported to PDF */}
       <article
         aria-label="Resume of Mohanad Alfy"
-        className="resume-sheet mx-auto max-w-[860px] border border-line-strong/70 bg-white px-6 py-8 text-[13.5px] leading-[1.5] text-[#262626] shadow-[0_30px_80px_-55px_rgba(10,10,10,0.5)] sm:px-12 sm:py-11 print:max-w-none print:px-0 print:py-0 print:text-[9.8pt] print:leading-[1.45] print:text-[#1a1a1a]"
+        className="resume-sheet -mx-4 max-w-[860px] border-y border-[#d6d3d1] bg-white px-4 py-8 sm:mx-auto text-[14px] leading-[1.55] text-[#262626] sm:border sm:px-12 sm:py-11 print:max-w-none print:px-0 print:py-0 print:text-[9.8pt] print:leading-[1.45] print:text-[#1a1a1a]"
       >
         {/* Header */}
         <header className="print-break-avoid">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <p className="text-[26px] font-semibold leading-none tracking-[-0.035em] text-ink print:text-[23pt]">
+            <p className="display text-[28px] text-[#0a0a0a] print:text-[23pt]">
               Mohanad Alfy
             </p>
-            <address className="not-italic text-[12px] leading-[1.55] text-muted sm:text-right print:text-[8.8pt]">
+            <address className="not-italic text-[13px] leading-[1.55] text-[#57534e] sm:text-right print:text-[8.8pt]">
               <span className="block">
                 <a href={siteConfig.phoneHref} className="text-inherit">
                   01004635650
@@ -149,18 +141,18 @@ export default function ResumePage() {
 
           <div className="mt-3 print:mt-2.5">
             <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between">
-              <h3 className="text-[14.5px] font-semibold tracking-[-0.015em] text-ink print:text-[10.8pt]">
+              <h3 className="text-[14.5px] font-semibold tracking-[-0.015em] text-[#0a0a0a] print:text-[10.8pt]">
                 INVIA
               </h3>
-              <p className="shrink-0 font-mono text-[10.5px] tracking-[0.02em] text-muted print:text-[8.8pt]">
+              <p className="shrink-0 text-[13px] tabular-nums text-[#57534e] print:text-[8.8pt]">
                 June 2025 – Feb. 2026
               </p>
             </div>
             <div className="mt-0.5 flex flex-col gap-0.5 text-[13px] leading-snug text-[#404040] sm:flex-row sm:items-baseline sm:justify-between print:text-[9.4pt]">
-              <p className="font-medium text-cobalt-strong">Front-End Developer Intern</p>
-              <p className="text-muted">Cairo, Egypt</p>
+              <p className="font-semibold text-[#1d4ed8]">{inviaRole}</p>
+              <p className="text-[#57534e]">Cairo, Egypt</p>
             </div>
-            <ul className="mt-2 list-disc space-y-[5px] pl-[18px] marker:text-cobalt print:mt-1.5 print:space-y-[3px] print:pl-[15px]">
+            <ul className="mt-2 list-disc space-y-[5px] pl-[18px] marker:text-[#2563eb] print:mt-1.5 print:space-y-[3px] print:pl-[15px]">
               {inviaBullets.map((bullet) => (
                 <li key={bullet} className="pl-0.5">
                   {bullet}
@@ -175,10 +167,10 @@ export default function ResumePage() {
           <SectionHeading>Projects</SectionHeading>
 
           <div className="mt-3 print:mt-2.5">
-            <h3 className="text-[14.5px] font-semibold tracking-[-0.015em] text-ink print:text-[10.8pt]">
-              LOCATE <span className="font-normal text-muted">| Multi-Brand E-Commerce Marketplace</span>
+            <h3 className="text-[14.5px] font-semibold tracking-[-0.015em] text-[#0a0a0a] print:text-[10.8pt]">
+              LOCATE <span className="font-normal text-[#57534e]">| Multi-Brand E-Commerce Marketplace</span>
             </h3>
-            <ul className="mt-2 list-disc space-y-[5px] pl-[18px] marker:text-cobalt print:mt-1.5 print:space-y-[3px] print:pl-[15px]">
+            <ul className="mt-2 list-disc space-y-[5px] pl-[18px] marker:text-[#2563eb] print:mt-1.5 print:space-y-[3px] print:pl-[15px]">
               {locateBullets.map((bullet) => (
                 <li key={bullet} className="pl-0.5">
                   {bullet}
@@ -197,7 +189,7 @@ export default function ResumePage() {
                 key={group.label}
                 className="grid grid-cols-[116px_1fr] gap-3 print:grid-cols-[110px_1fr]"
               >
-                <dt className="font-semibold text-ink">{group.label}:</dt>
+                <dt className="font-semibold text-[#0a0a0a]">{group.label}:</dt>
                 <dd>{group.items}</dd>
               </div>
             ))}
@@ -209,16 +201,16 @@ export default function ResumePage() {
           <SectionHeading>Education</SectionHeading>
           <div className="mt-2.5 print:mt-2">
             <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between">
-              <h3 className="text-[14.5px] font-semibold tracking-[-0.015em] text-ink print:text-[10.8pt]">
+              <h3 className="text-[14.5px] font-semibold tracking-[-0.015em] text-[#0a0a0a] print:text-[10.8pt]">
                 Ain Shams University
               </h3>
-              <p className="shrink-0 text-[12.5px] text-muted print:text-[9.2pt]">Cairo, Egypt</p>
+              <p className="shrink-0 text-[12.5px] text-[#57534e] print:text-[9.2pt]">Cairo, Egypt</p>
             </div>
             <div className="mt-0.5 flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between">
               <p className="text-[13px] leading-snug text-[#404040] print:text-[9.4pt]">
                 Bachelor of Law
               </p>
-              <p className="shrink-0 font-mono text-[10.5px] tracking-[0.02em] text-muted print:text-[8.8pt]">
+              <p className="shrink-0 text-[13px] tabular-nums text-[#57534e] print:text-[8.8pt]">
                 2025
               </p>
             </div>
@@ -226,22 +218,16 @@ export default function ResumePage() {
         </section>
       </article>
 
-      <p className="no-print mx-auto mt-6 max-w-[860px] px-5 text-[13px] leading-relaxed text-muted sm:px-0">
-        Want the short version? Read the brief{" "}
-        <a
-          href="/work/locate"
-          className="underline decoration-line-strong underline-offset-4 hover:decoration-ink"
-        >
+      <p className="no-print mx-auto mt-8 max-w-[860px] text-[16px] leading-relaxed">
+        The{" "}
+        <a href="/work/locate" className="link font-semibold text-ink">
           LOCATE case study
         </a>{" "}
-        or try the{" "}
-        <a
-          href="/lab"
-          className="underline decoration-line-strong underline-offset-4 hover:decoration-ink"
-        >
-          Motion &amp; Interaction Lab
-        </a>
-        .
+        and the{" "}
+        <a href="/lab" className="link font-semibold text-ink">
+          Motion Lab
+        </a>{" "}
+        show the work behind the bullet points.
       </p>
     </div>
   );

@@ -1,209 +1,208 @@
-<Callout tone="status" title="The product runs locally; it is not publicly deployed yet.">
-  LOCATE runs as two working repositories — a Next.js frontend and a FastAPI backend — against a
-  real PostgreSQL database. The screenshots and walkthrough below were captured from that build.
-  Source access is available on request by
-  [email](mailto:mohanadelalfy@gmail.com?subject=LOCATE%20source%20access).
+<Callout title="Not deployed yet.">
+  LOCATE runs on my machine as two repos, a Next.js frontend and a FastAPI backend, on a real
+  PostgreSQL database. Everything on this page comes from that build. If you want to read the code,
+  [email me](mailto:mohanadelalfy@gmail.com?subject=LOCATE%20source%20access) and I&apos;ll give you access.
 </Callout>
 
-<h2 id="tour">Product tour</h2>
+<h2 id="problem">The problem</h2>
 
-A quick look at the storefront, checkout, brand console, admin console and Arabic RTL experience.
-The 85-second walkthrough was recorded from the local build; the screenshots below cover the same
-flows.
+LOCATE puts many fashion brands in one storefront. Shoppers browse and check out across brands, in
+English or Arabic. Each brand manages its own products, stock and orders, and an admin approves
+brands and products before they go live.
+
+The catch is that brands already have their catalogue somewhere else, and most of them are on
+Shopify. I didn&apos;t want to ask them to enter every product again.
+
+<h2 id="how-it-works">Key decisions</h2>
+
+- **One catalogue, three portals.** Customers, brands and admins all work on the same product
+  records. Clerk handles sign-in, and the role on the account decides what each person can see and
+  change.
+- **Orders split by brand.** An order holds a line per item, tagged with its brand. A brand only
+  sees its own lines and moves them through the statuses it&apos;s allowed to set. A customer can
+  cancel while the order is still eligible.
+- **Stock checked at checkout.** The API checks stock before it places an order, and a
+  cancellation puts the stock back.
+- **Arabic is the same data.** English and Arabic read the same product records. The interface is
+  translated and the whole layout flips right to left.
+
+<h2 id="hard-part">The hard part: getting products in</h2>
+
+The goal was to make moving a brand onto LOCATE take as little work from the brand as possible.
+Since most of them use Shopify, I built the import around the product spreadsheet they already
+have. A brand uploads its Excel or CSV file, and LOCATE creates the products and every
+variant from it. The brand console below has the Import button next to New product.
+
+<ScreenshotTabs
+  label="Brand product import"
+  tabs={[
+    {
+      label: "Brand products",
+      src: "/screenshots/locate-brand-products.webp",
+      alt: "LOCATE brand console products page: a category list on the left, product cards with live and sale badges, prices and stock counts, and Import and Add product buttons at the top right.",
+      width: 1440,
+      height: 900,
+      caption: "Brand console, products. Import takes the Excel or CSV file; Add product is the slow way."
+    }
+  ]}
+/>
+
+<h2 id="tour">Feature tour</h2>
+
+The full walkthrough is 85 seconds. The screenshots after it cover the same flows if you&apos;d
+rather click.
 
 <WalkthroughVideo
   src="/demo/locate-walkthrough.mp4"
   poster="/demo/locate-walkthrough-poster.webp"
   title="LOCATE product walkthrough: storefront, product page, cart, checkout, brand console, admin console and Arabic storefront"
-  length="85 sec"
   chapters={[
     { at: 0, label: "Storefront home" },
     { at: 17.6, label: "Product page" },
-    { at: 29, label: "Cart & checkout" },
+    { at: 29, label: "Cart and checkout" },
     { at: 42.6, label: "Brand console" },
     { at: 61.2, label: "Admin console" },
-    { at: 73.8, label: "Arabic RTL storefront" }
+    { at: 73.8, label: "Arabic storefront" }
   ]}
-  caption="Recorded from the local build. Chapter buttons jump to each scene."
 />
 
-### Storefront and checkout
+<h3 id="storefront">Storefront and checkout</h3>
 
 <ScreenshotTabs
+  label="Storefront and checkout screens"
   tabs={[
     {
       label: "Home",
       src: "/screenshots/locate-storefront.webp",
-      alt: "LOCATE storefront home page with announcement bar, category navigation, LOCATE wordmark and a New Arrivals hero featuring a shopper in sunglasses.",
+      alt: "LOCATE storefront home page: announcement bar, department and category navigation, the LOCATE wordmark, and a full-width beach photo with the campaign line Summer in session and a Shop now button.",
       width: 1440,
       height: 900,
-      url: "locate — home",
-      caption: "Storefront home: announcement bar, department navigation, campaign hero and curated product rails."
+      caption: "Storefront home with the campaign hero. It rotates; this frame caught the summer one."
     },
     {
       label: "Catalog",
       src: "/screenshots/locate-catalog.webp",
-      alt: "LOCATE clothing category page: filter sidebar with categories, brand, size and on-sale options, sort control, and a grid of product cards with EGP prices.",
+      alt: "LOCATE clothing category page: a filter sidebar with categories, brand, price and on-sale sections, a search box and sort control, and a grid of product cards with EGP prices.",
       width: 1440,
       height: 900,
-      url: "locate — clothing",
-      caption: "Clothing category with facet filters for category, brand, size and sale, plus sorting and catalog search."
+      caption: "Clothing category with filters for category, brand, price and sale, plus search and sorting."
     },
     {
       label: "Product",
       src: "/screenshots/locate-product.webp",
-      alt: "LOCATE product page for the Burgundy Wrap Coat by Sahara Threads, priced at 3,650 EGP, with black and burgundy colour swatches and XS to L sizes.",
+      alt: "LOCATE product page for the Burgundy Wrap Coat by Sahara Threads, priced at 3,650 EGP, with black and burgundy colour options and XS to L sizes.",
       width: 1440,
       height: 900,
-      url: "locate — product",
-      caption: "Product detail: colour swatches, size selector, EGP pricing and add-to-cart."
+      caption: "Product page: colour, size, price in EGP and add to cart."
     },
     {
       label: "Cart",
       src: "/screenshots/locate-cart.webp",
-      alt: "LOCATE cart drawer open over the product page, listing three items with quantity steppers, a subtotal and a checkout button.",
+      alt: "LOCATE cart drawer open over the product page, listing three items with quantity steppers, a subtotal and a cash on delivery checkout button.",
       width: 1440,
       height: 900,
-      url: "locate — cart",
-      caption: "Cart drawer: quantity steppers, derived subtotal and cash-on-delivery checkout."
+      caption: "Cart drawer with quantity steppers and a cash on delivery checkout."
     },
     {
       label: "Checkout",
       src: "/screenshots/locate-checkout.webp",
-      alt: "LOCATE checkout page with saved address cards, contact and shipping fields, order summary and a place order button.",
+      alt: "LOCATE checkout page with saved address cards, contact and shipping fields, an order summary and a place order button.",
       width: 1440,
       height: 900,
-      url: "locate — checkout",
-      caption: "Checkout: saved addresses, contact and shipping fields, order summary and order placement."
+      caption: "Checkout with saved addresses and the order summary."
     },
     {
       label: "Orders",
       src: "/screenshots/locate-orders.webp",
-      alt: "LOCATE My orders page showing orders LOC-17, LOC-16 and LOC-15 with brand line items, per-line status badges and cancel buttons.",
+      alt: "LOCATE My orders page showing orders LOC-17, LOC-16 and LOC-15 with brand line items, per-line status badges and cancel links.",
       width: 1440,
       height: 900,
-      url: "locate — orders",
-      caption: "Customer orders with per-brand line items, status badges and cancellation while eligible."
+      caption: "A customer's orders. Each line has its own status, and cancel shows while it's allowed."
     }
   ]}
 />
 
-### Arabic and mobile
+<h3 id="arabic">Arabic and mobile</h3>
 
 <ScreenshotTabs
+  label="Arabic and mobile screens"
   tabs={[
     {
-      label: "Storefront (AR)",
+      label: "Storefront in Arabic",
       src: "/screenshots/locate-storefront-ar.webp",
-      alt: "Arabic LOCATE storefront home page laid out right to left with translated navigation and a New Arrivals hero.",
+      alt: "Arabic LOCATE storefront home page laid out right to left: Arabic navigation and announcement bar, and the beach campaign photo with its Arabic headline and button on the right.",
       width: 1440,
       height: 900,
-      url: "locate — الصفحة الرئيسية",
-      caption: "Arabic home page with translated copy and the full layout mirrored for RTL."
+      caption: "The same home page in Arabic, mirrored right to left."
     },
     {
-      label: "Product (AR)",
+      label: "Product in Arabic",
       src: "/screenshots/locate-product-ar.webp",
-      alt: "Arabic LOCATE product page for the Burgundy Wrap Coat laid out right to left, with the product image on the right and the title and price in Arabic on the left.",
+      alt: "LOCATE product page in the Arabic interface, mirrored: Arabic navigation and add to cart button, the coat photo on the right and the details on the left. The product name and description are still in English.",
       width: 1440,
       height: 900,
-      url: "locate — المنتج",
-      caption: "Arabic product page: the same product record as English, with translated details in RTL order."
+      caption: "Same product record, Arabic interface. The name and description stay as the brand entered them."
     },
     {
       label: "Mobile catalog",
       src: "/screenshots/locate-mobile-catalog.webp",
-      alt: "LOCATE catalog on a mobile viewport showing search, filters and a responsive grid of product cards.",
+      alt: "LOCATE catalog on a phone: menu button, an All products heading with 24 products, search, sort, and a two-column product grid with a Filters button at the bottom.",
       width: 780,
       height: 1688,
-      url: "locate — mobile catalog",
-      caption: "Mobile category listing with the same filters and product cards reflowed for a narrow screen."
+      caption: "All products on a phone, with filters behind one button."
     },
     {
       label: "Mobile product",
       src: "/screenshots/locate-mobile-product.webp",
-      alt: "LOCATE product page on a mobile viewport with the product image, title, price, colour and size selectors and a bottom add-to-cart bar.",
+      alt: "LOCATE product page on a phone: menu button, the coat photo with two thumbnails underneath, the Sahara Threads brand name and the Burgundy Wrap Coat title.",
       width: 780,
       height: 1688,
-      url: "locate — mobile product",
-      caption: "Mobile product page with gallery, options and an add-to-cart bar anchored to the bottom."
+      caption: "Product page on a phone."
     }
   ]}
 />
 
-### Brand and admin consoles
+<h3 id="consoles">Brand and admin consoles</h3>
 
 <ScreenshotTabs
+  label="Brand and admin console screens"
   tabs={[
     {
       label: "Brand overview",
       src: "/screenshots/locate-brand-dashboard.webp",
-      alt: "LOCATE brand console overview for Atlas Studio: six products, 444 units in stock, 736,880 EGP inventory value and a product list with Active and Pending badges.",
+      alt: "LOCATE brand console overview for Atlas Studio: 6 products, 444 units in stock, 736,880 EGP inventory value, and a product list with Active badges.",
       width: 1440,
       height: 900,
-      url: "locate — brand overview",
-      caption: "Brand overview: listed products, stock, inventory value and per-product status."
+      caption: "A brand's overview: products, stock and inventory value."
     },
     {
       label: "Brand analytics",
       src: "/screenshots/locate-brand-analytics.webp",
-      alt: "LOCATE brand analytics page showing revenue, orders, units sold, average order value, revenue and orders charts over 30 days and a best sellers list.",
+      alt: "LOCATE brand analytics page with revenue, orders, units sold and average order value, revenue and orders charts over 30 days, and a best sellers list.",
       width: 1440,
       height: 1075,
-      url: "locate — brand analytics",
-      caption: "Brand analytics: revenue, orders, units sold and average order value over 30 days, with charts and best sellers."
-    },
-    {
-      label: "Brand products",
-      src: "/screenshots/locate-brand-products.webp",
-      alt: "LOCATE brand products page with category filter chips, product cards showing status badges, prices and stock, and Import and New product buttons.",
-      width: 1440,
-      height: 900,
-      url: "locate — brand products",
-      caption: "Product management with category filters, status and stock badges, and import/new-product actions."
+      caption: "Revenue, orders, units and average order value over 30 days."
     },
     {
       label: "Brand orders",
       src: "/screenshots/locate-brand-orders.webp",
-      alt: "LOCATE brand orders page listing order lines LOC-14, LOC-13 and LOC-7 with status tabs, status pills and action buttons.",
+      alt: "LOCATE brand orders page listing order lines LOC-14, LOC-13 and LOC-7 with status labels and a move-to status menu on each line.",
       width: 1440,
       height: 640,
-      url: "locate — brand orders",
-      caption: "Brand order lines: each brand sees only its own items and moves them through allowed status changes."
+      caption: "A brand sees only its own order lines and moves them through the statuses it's allowed."
     },
     {
       label: "Admin overview",
       src: "/screenshots/locate-admin-overview.webp",
-      alt: "LOCATE admin console KPI strip showing 4 total users, 13 total brands, 24 total products and 1 pending brand.",
+      alt: "LOCATE admin console showing 4 total users, 13 total brands, 24 total products and 1 pending brand.",
       width: 1440,
       height: 262,
-      url: "locate — admin overview",
-      caption: "Admin overview: users, brands, products and pending brand moderation at a glance."
+      caption: "Admin overview, with one brand waiting for approval."
     }
   ]}
 />
 
-<h2 id="how-it-works">How it works</h2>
+<h2 id="stack">Stack</h2>
 
-LOCATE gives every brand its own console and gives shoppers one storefront across all of them.
-The main pieces:
-
-- **Three portals, one catalogue.** Customers browse and buy across brands; brands manage only
-  their own products, orders and sales; admins moderate brands, products and categories.
-- **Auth and roles.** Clerk handles authentication, with customer, brand and admin permissions
-  enforced across the app. Brand onboarding and product moderation sit in the admin console.
-- **Commerce flow.** A FastAPI + PostgreSQL API powers product listings, search, carts, checkout,
-  orders and inventory. Checkout validates stock before placing an order, and cancellations restore
-  it.
-- **Brand tools.** Brand dashboards cover product management and sales tracking, with Excel and
-  CSV import to simplify product setup.
-- **Bilingual storefront.** English and Arabic share the same catalogue, with the layout switching
-  to RTL for Arabic.
-- **Order lifecycle.** Orders carry per-brand lines, with status updates for brands and
-  cancellation rules for customers.
-
-<h2 id="stack">Technologies</h2>
-
-- **Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Clerk, Recharts
-- **Backend:** FastAPI, SQLAlchemy 2.0, PostgreSQL, Pydantic, REST APIs
-- **Product:** multi-brand marketplace, role-based access, bilingual EN/AR storefront with RTL, brand onboarding and product moderation, Excel/CSV product import, sales analytics
+Next.js 16 with the App Router, React 19, TypeScript, Tailwind CSS v4, Clerk and Recharts on the
+frontend. FastAPI, SQLAlchemy 2.0, Pydantic and PostgreSQL behind it.

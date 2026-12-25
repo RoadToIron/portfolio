@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Play } from "lucide-react";
 import LocateCaseStudy from "@/content/work/locate.mdx";
 import { ogImage } from "@/lib/site";
 
 const description =
-  "A quick visual tour of LOCATE, a multi-brand marketplace with customer, brand and admin portals: screenshots, how it works and the technologies used.";
-const ogTitle = "LOCATE — multi-brand marketplace case study";
+  "LOCATE, a multi-brand fashion marketplace for Egypt in English and Arabic. The problem, the decisions, the product import, and a tour of the storefront and consoles.";
+const ogTitle = "LOCATE case study | Mohanad Alfy";
 
 export const metadata: Metadata = {
-  title: "LOCATE — multi-brand marketplace case study",
+  title: "LOCATE case study",
   description,
   alternates: { canonical: "/work/locate" },
   openGraph: {
@@ -27,107 +27,59 @@ export const metadata: Metadata = {
   },
 };
 
-const meta = [
-  { label: "Role", value: "Solo — frontend, API, database" },
-  { label: "Timeline", value: "Sep 2026 – present" },
-  { label: "Frontend", value: "Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · Clerk · Recharts" },
-  { label: "Backend", value: "FastAPI · SQLAlchemy 2.0 · PostgreSQL · Pydantic" },
-];
-
 export default function LocatePage() {
   return (
-    <div data-dark-page data-dark-surface className="bg-navy text-slate-400">
-      {/* Hero */}
-      <header className="relative overflow-hidden border-b border-slate-800 bg-navy text-slate-200">
-        <div
-          aria-hidden="true"
-          className="bg-grid-dark pointer-events-none absolute inset-0 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent_92%)]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-40 -top-48 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(100,255,218,0.12)_0%,rgba(100,255,218,0)_68%)]"
-        />
-        <div className="relative mx-auto max-w-site px-5 pb-14 pt-12 sm:px-8 sm:pb-16 sm:pt-16">
-          <nav aria-label="Breadcrumb" className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400">
-            <ol className="flex flex-wrap items-center gap-2">
-              <li>
-                <Link href="/" className="transition-colors hover:text-teal">
-                  Home
-                </Link>
-              </li>
-              <li aria-hidden="true">/</li>
-              <li>
-                <Link href="/#work" className="transition-colors hover:text-teal">
-                  Work
-                </Link>
-              </li>
-              <li aria-hidden="true">/</li>
-              <li className="text-slate-300" aria-current="page">
-                LOCATE
-              </li>
-            </ol>
-          </nav>
-
-          <p className="eyebrow mt-8 flex items-center gap-2.5">
-            <span aria-hidden="true" className="inline-block h-[2px] w-6 bg-teal" />
-            Case study · Flagship project
-          </p>
-          <h1 className="display mt-5 max-w-[22ch] text-balance text-[clamp(2.4rem,5.6vw,4rem)] text-slate-100">
-            LOCATE: a marketplace where three portals share one catalogue.
-          </h1>
-          <p className="mt-6 max-w-[64ch] text-pretty text-[17px] leading-[1.7] text-slate-400">
-            A multi-brand fashion marketplace for the Egyptian market: a bilingual customer
-            storefront, a brand console for products, orders and sales, and an admin console for
-            moderation. Here is how it looks and how it works.
-          </p>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#tour" className="btn btn-teal">
-              <Play className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true" />
-              See the product
-            </a>
-            <a href="#stack" className="btn btn-teal-outline">
-              Tech stack
-              <ArrowRight className="h-4 w-4" data-arrow aria-hidden="true" />
-            </a>
-          </div>
-
-          <dl className="mt-10 grid gap-x-8 gap-y-5 border-t border-slate-800 pt-7 sm:grid-cols-2 lg:grid-cols-4">
-            {meta.map((item) => (
-              <div key={item.label}>
-                <dt className="eyebrow">{item.label}</dt>
-                <dd className="mt-1.5 text-[14px] leading-snug text-slate-300">{item.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+    <>
+      <header className="mx-auto max-w-site px-4 pb-10 pt-8 sm:px-8 sm:pt-12">
+        <nav aria-label="Breadcrumb" className="text-[15px]">
+          <ol className="flex flex-wrap items-center gap-2 text-muted">
+            <li>
+              <Link href="/#work" className="link text-body">
+                Work
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" className="text-ink">
+              LOCATE
+            </li>
+          </ol>
+        </nav>
+        <h1 className="display mt-6 text-[clamp(3.5rem,13vw,6rem)] text-ink">LOCATE</h1>
+        <p className="mt-4 max-w-[34ch] text-[20px] leading-snug sm:text-[26px]">
+          A multi-brand fashion marketplace for Egypt, in English and Arabic.
+        </p>
+        <p className="mt-4 text-[16px] text-muted">Built solo, frontend to database. September 2026 to now.</p>
       </header>
 
-      {/* Body */}
-      <div className="mx-auto max-w-4xl px-5 py-14 sm:px-8 sm:py-16">
-        <article className="prose-case min-w-0 max-w-none">
+      <div className="border-y border-line bg-panel">
+        <div className="mx-auto max-w-site px-4 py-8 sm:px-8 sm:py-12">
+          <Image
+            src="/screenshots/locate-storefront.webp"
+            alt="LOCATE storefront home page: category navigation, the LOCATE wordmark, and a full-width beach photo with the campaign line Summer in session."
+            width={1440}
+            height={900}
+            priority
+            sizes="(min-width: 1200px) 1136px, 100vw"
+            className="h-auto w-full rounded-md border border-line-strong"
+          />
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-[860px] px-4 py-12 sm:px-8 sm:py-16">
+        <article className="prose-case min-w-0">
           <LocateCaseStudy />
         </article>
 
-        {/* Footer nav */}
-        <div className="mt-16 flex flex-col gap-5 rounded-2xl border border-slate-800 bg-slate-800/40 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-          <div>
-            <p className="eyebrow">Next</p>
-            <p className="mt-2 max-w-[46ch] text-[1.05rem] font-medium leading-snug tracking-[-0.015em] text-slate-100">
-              Try interaction patterns from this build in the Motion &amp; Interaction Lab.
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-3">
-            <Link href="/work/motion-lab" className="btn btn-teal">
-              Lab case study
-              <ArrowRight className="h-4 w-4" data-arrow aria-hidden="true" />
-            </Link>
-            <Link href="/lab" className="btn btn-teal-outline">
-              Open the lab
-            </Link>
-          </div>
+        <div className="mt-16 border-t border-line-strong pt-8">
+          <p className="text-[15px] text-muted">Next</p>
+          <Link href="/work/motion-lab" className="link heading mt-1 inline-block text-[clamp(1.8rem,5vw,2.6rem)] text-ink">
+            Motion Lab
+          </Link>
+          <p className="mt-2 max-w-[52ch] text-[17px] leading-relaxed">
+            Eight interaction demos. The products in them are borrowed from LOCATE.
+          </p>
         </div>
       </div>
-    </div>
+    </>
   );
 }

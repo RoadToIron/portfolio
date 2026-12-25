@@ -25,7 +25,7 @@ The live URL is set after the first Vercel deployment — see [`docs/launch-chec
 | Content | MDX via `@next/mdx` (`remark-gfm`, `rehype-slug`) for the LOCATE case study; typed TSX for everything else |
 | Motion | Framer Motion 15 in the lab only; the header menu and screenshot tabs use CSS keyframes, and scroll reveals use one IntersectionObserver (transform only) |
 | Fonts | Geist Sans and Geist Mono via `next/font` |
-| Images / OG | `next/image`, `next/og` (`app/opengraph-image.tsx`) |
+| Images / OG | `next/image`; social card `public/og.png` rendered by `npm run og:image` |
 | Analytics | `@vercel/analytics`, mounted only when `VERCEL === "1"` so local builds make no `/_vercel/insights` requests |
 | Icons | `lucide-react` + two inline brand marks |
 | Verification | `tsc --noEmit`, ESLint, `next build`, Playwright scripts for captures and interaction checks |
@@ -40,7 +40,7 @@ The live URL is set after the first Vercel deployment — see [`docs/launch-chec
 | `/lab` | The live Motion & Interaction Lab (client component), dark navy by default with a lab-local light/dark palette switch |
 | `/resume` | Light page: one-page resume rendered from TSX with a print stylesheet |
 | `/resume.pdf` | Static PDF generated from `/resume` |
-| `/opengraph-image` | Dynamic 1200×630 OG image |
+| `/og.png` | 1200×630 social card (rendered in Chromium so the Arabic name shapes correctly) |
 | `/sitemap.xml`, `/robots.txt` | Generated metadata routes |
 
 ## Getting started
@@ -59,7 +59,7 @@ Environment variables (see `.env.example`):
 
 | Variable | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Production origin used for `metadataBase`, canonical URLs, Open Graph URLs, JSON-LD, sitemap and robots. Falls back to `http://localhost:3100` so local builds stay valid. |
+| `NEXT_PUBLIC_SITE_URL` | Production origin used for `metadataBase`, canonical URLs, Open Graph URLs, JSON-LD, sitemap and robots. Resolved once in `lib/site-url.ts`: this variable, then Vercel's `VERCEL_PROJECT_PRODUCTION_URL`, then `http://localhost:3100` for `next dev` only. A production build that resolves to localhost fails. |
 
 Scripts:
 
@@ -79,7 +79,7 @@ app/
   layout.tsx              Fonts, metadata, JSON-LD, header/footer, analytics
   page.tsx                Homepage
   globals.css             Tailwind v4 tokens, typography, components, print styles
-  opengraph-image.tsx     next/og image
+  (social card)           public/og.png, from scripts/generate-og-image.mjs
   sitemap.ts, robots.ts, not-found.tsx
   work/locate/page.tsx    Brief case-study shell; renders content/work/locate.mdx
   work/motion-lab/page.tsx  Brief lab case study
@@ -115,7 +115,7 @@ docs/                     Launch, GitHub, LinkedIn and runbook documents (see be
 - **LOCATE case study:** `content/work/locate.mdx`. It is a brief, screenshot-led overview with anchors `#tour`, `#how-it-works` and `#stack`; screenshot tabs reference files in `public/screenshots/`.
 - **Resume:** `app/resume/page.tsx`, then run `npm run resume:pdf` against a running server to refresh `public/resume.pdf`. The script checks one-page fit; if it complains, trim a bullet rather than shrinking the type. Keep the content aligned with the current resume PDF.
 - **Motion Lab:** `components/lab/motion-lab.tsx` holds the shared `Settings` and all eight labs; `app/work/motion-lab/page.tsx` is a brief case study with a short “How it works” list, accessibility notes and technologies. Keep that copy in sync when a lab changes.
-- **SEO / OG:** `app/layout.tsx` metadata, `app/opengraph-image.tsx`, `app/sitemap.ts`, `app/robots.ts`, `app/icon.svg`.
+- **SEO / OG:** `app/layout.tsx` metadata, `public/og.png` (`npm run og:image`), `app/sitemap.ts`, `app/robots.ts`, `app/icon.svg`.
 
 ## Media provenance
 
