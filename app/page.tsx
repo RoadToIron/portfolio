@@ -221,28 +221,29 @@ export default function HomePage() {
               <SectionHeading index="01" title="About" />
               <div className="space-y-4 text-pretty leading-relaxed">
                 <p>
-                  I&rsquo;m a full-stack engineer focused on frontend, based in Cairo, Egypt. Most
-                  of my work sits where state, accessibility and real data meet: optimistic carts
-                  that roll back when the server says no, catalogues that ignore late responses,
-                  bilingual English/Arabic interfaces, and checkout that cannot oversell.
+                  Hi there! I&rsquo;m Mohanad, and I like building things for the web. I&rsquo;m a
+                  frontend-focused full-stack engineer based in Cairo, with a soft spot for
+                  accessible, pixel-perfect interfaces. I care about the small details that separate
+                  a good product from a great one, and I&rsquo;m happiest at the intersection of
+                  design and engineering — where a thoughtful user experience meets clean, scalable
+                  code.
                 </p>
                 <p>
-                  I started in frontend and kept following the problem backwards — into API
-                  contracts, database constraints and auth boundaries. That is why{" "}
+                  Most recently, I worked as a Front-End Developer Intern at INVIA, building ERP
+                  modules, financial dashboards and an AI-powered invoice chatbot, and shaping
+                  reusable React and TypeScript components the rest of the app could lean on. Lately
+                  I&rsquo;ve been building{" "}
                   <Link href="/work/locate" className={inlineLinkClass}>
                     LOCATE
-                  </Link>{" "}
-                  spans a customer storefront, two operator consoles, a FastAPI API and a 15-table
-                  PostgreSQL schema.
+                  </Link>
+                  , a multi-brand marketplace with a customer storefront, brand dashboard and admin
+                  console — from the Next.js frontend down to a FastAPI and PostgreSQL backend.
                 </p>
                 <p>
-                  I care about software that can be inspected. Every technical claim on this site
-                  points to a screenshot or a working demo — no skill bars and no numbers I cannot
-                  show.
-                </p>
-                <p>
-                  Currently, I&rsquo;m building LOCATE independently and I&rsquo;m open to frontend
-                  and full-stack roles — remote or in Cairo.
+                  I like software that holds up in the real world: interfaces that work in English
+                  and Arabic, respect keyboard and reduced-motion preferences, and stay honest when a
+                  request fails or arrives late. Right now I&rsquo;m open to frontend and full-stack
+                  roles, remote or in Cairo — if that sounds like a fit, my inbox is open.
                 </p>
               </div>
 
