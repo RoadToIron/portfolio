@@ -161,7 +161,7 @@ export default function HomePage() {
                 Full-stack engineer focused on frontend
               </h2>
               <p className="mt-4 max-w-sm leading-normal">
-                I build accessible, detail-driven experiences for the web.
+                I build fast, accessible interfaces that feel effortless to use.
               </p>
               <SectionNav />
             </div>
