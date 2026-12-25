@@ -229,7 +229,7 @@ export default function HomePage() {
                   code.
                 </p>
                 <p>
-                  Most recently, I worked as a Front-End Developer Intern at INVIA, building ERP
+                  Most recently, I worked as a Front-End Developer at INVIA, building ERP
                   modules, financial dashboards and an AI-powered invoice chatbot, and shaping
                   reusable React and TypeScript components the rest of the app could lean on. Lately
                   I&rsquo;ve been building{" "}
@@ -240,10 +240,7 @@ export default function HomePage() {
                   console — from the Next.js frontend down to a FastAPI and PostgreSQL backend.
                 </p>
                 <p>
-                  I like software that holds up in the real world: interfaces that work in English
-                  and Arabic, respect keyboard and reduced-motion preferences, and stay honest when a
-                  request fails or arrives late. Right now I&rsquo;m open to frontend and full-stack
-                  roles, remote or in Cairo — if that sounds like a fit, my inbox is open.
+                  In my spare time, I would be gaming, hanging out with friends or playing football.
                 </p>
               </div>
 
